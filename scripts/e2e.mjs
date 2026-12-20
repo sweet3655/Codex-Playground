@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile, mkdir } from 'node:fs/promises'
+import { readFile, mkdir, readdir } from 'node:fs/promises'
 import { launch,url } from './browser.mjs'
 import { parseTable } from '../src/parse.js'
 import { performance } from 'node:perf_hooks'
@@ -148,6 +148,21 @@ try {
   assert.deepEqual(errors,[])
   await p.reload()
   await see('h1','Ticket history')
+  await enter((await readdir('examples')).map(name=>'examples/'+name))
+  await act('index')
+  await see('h1','Snapshot history')
+  await see('.finding strong','6')
+  await act('review')
+  await see('button[aria-pressed=true]','Hidden')
+  assert.deepEqual(JSON.parse(await exportText('json')),data)
+  await p.locator('[data-filter=stable]').click()
+  await see('button[aria-pressed=true]','Unchanged')
+  await act('export')
+  await act('csv')
+  await see('#error','No changes')
+  await act('close')
+  assert.deepEqual(external,[])
+  assert.deepEqual(errors,[])
   console.log('PASS offline import, order, validation, matrix, details, search, export, locales, widths, reset')
 } finally {
   if (errors.length || external.length) console.error({errors,external})

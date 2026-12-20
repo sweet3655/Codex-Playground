@@ -54,6 +54,25 @@ test('reject unsupported bytes, missing common headers, empty and excessive file
   await assert.rejects(input('x,y',new Uint8Array([255])),/decode/)
   await assert.rejects(readFiles([{size:16*2**20},{size:1}]),/size/)
   await assert.rejects(input('id,x'),/size/)
+  await assert.rejects(readFiles(Array(121).fill({size:0})),/size/)
+})
+
+test('explicit Chinese and UTF-16 decoders keep IDs and values intact', async () => {
+  const chinese = new File(['id,v\n01,',new Uint8Array([0xd6,0xd0])],'a.csv')
+  const utf16 = new File([Buffer.from('\ufeffid,v\n01,中','utf16le')],'b.csv')
+  for (const [f,encoding] of [[chinese,'gb18030'],[utf16,'utf-16le']]) {
+    const {tables} = await readFiles([f,f],'auto',encoding)
+    assert.deepEqual(tables[0].rows,[['01','中']])
+  }
+})
+
+test('quoted reports contain formula markers, CR, line feeds and quotes within a single cell', async () => {
+  const hostile = ['+9',' =3','-4','@z','\tutf','＝5','a",b\nanother,cell']
+  const csv = hostile.map((x,i) => i+',"'+x.replaceAll('"','""')+'"').join('\n')
+  const s = openHistory(await input('id,v','id,v\n'+csv),['id'],'v')
+  const table = parseTable('log',await ledger(s,base,'csv').text())
+  assert.deepEqual(table.rows.map(r=>r[10]),hostile.map((x,i)=>i<6?'text: '+x:x))
+  assert.deepEqual(JSON.parse(await ledger(s,base,'json').text()).events.map(e=>e.after),hostile)
 })
 
 test('exports all matching pages and preserves multiline source text', async () => {
