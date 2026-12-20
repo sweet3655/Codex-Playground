@@ -1,0 +1,44 @@
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+
+const root = fileURLToPath(new URL('../',import.meta.url))
+const read = async path => (await readFile(join(root,path),'utf8')).replaceAll('\r\n','\n')
+const example = await Promise.all((await readdir(join(root,'examples'))).sort()
+  .map(async name => [name, await read('examples/'+name)]))
+
+// The standalone build accepts only the project's flat, named ESM declarations.
+// Imported symbols use the same names in the concatenated worker scope.
+const worker = (await Promise.all(['history','parse','workspace','worker']
+  .map(name => read('src/'+name+'.js')))).join('\n')
+  .replace(/^import [^\n]+$/gm,'').replace(/^export /gm,'')
+const inline = obj => JSON.stringify(obj).replaceAll('<','\\u003c')
+const js = '"use strict";\nconst workerSource=' + inline(worker) +
+  ';\nconst sample=' + inline(example) + ';\n' +
+  (await Promise.all(['labels','app','import'].map(n => read('src/'+n+'.js')))).join('\n') +
+  '\nstart()\n'
+const css = await read('src/app.css')
+if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw Error('Unsafe inline content')
+const hash = s => "'sha256-" + createHash('sha256').update(s).digest('base64') + "'"
+const csp = "default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; " +
+  "img-src data:; worker-src blob:; script-src " + hash(js) + "; style-src " + hash(css)
+const html = `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RowGlimpse · CSV history</title>
+<style>${css}</style></head>
+<body>
+<noscript>Enable JavaScript to view your local snapshots. 请启用 JavaScript。</noscript>
+<header></header><main></main>
+<dialog aria-labelledby="modalTitle"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<script>${js}</script>
+</body></html>\n`
+const bytes = Buffer.byteLength(html)
+if (bytes > 250 * 1024) throw Error('Over size budget')
+await mkdir(join(root,'dist'),{recursive:true})
+await writeFile(join(root,'dist/RowGlimpse.html'),html)
+console.log('RowGlimpse.html', bytes, 'bytes')

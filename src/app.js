@@ -1,0 +1,291 @@
+const $ = selector => document.querySelector(selector)
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
+  .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const number = n => n.toLocaleString('en-US')
+const modal = $('dialog')
+const initial = () => ({ filter:'all', search:'', page:0 })
+let current, stage, refreshTimer, noticeTimer
+
+function client() {
+  const url = URL.createObjectURL(new Blob([workerSource], {type:'text/javascript'}))
+  const worker = new Worker(url)
+  URL.revokeObjectURL(url)
+  const pending = new Map()
+  let serial = 0
+  worker.onmessage = ({data}) => {
+    const h = pending.get(data.ticket)
+    if (h) data.error ? h.reject(data.error) : h.resolve(data.value)
+    pending.delete(data.ticket)
+  }
+  worker.onerror = () => {
+    for (const h of pending.values()) h.reject({code:'failed'})
+    pending.clear()
+  }
+  return {
+    ask(action, params = {}) {
+      return new Promise((resolve,reject) => {
+        const ticket = ++serial
+        pending.set(ticket, {resolve,reject})
+        worker.postMessage({ticket, action, ...params})
+      })
+    },
+    close() {
+      worker.terminate()
+      pending.clear()
+    }
+  }
+}
+
+function errorText(e) {
+  return [t(e.code in copy ? e.code : 'failed'), ...(e.args || [])].join(' · ')
+}
+function notify(message) {
+  $('#notice').textContent = message
+  clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => $('#notice').textContent = '',4800)
+}
+const button = (action, label, glyph, cls = '') =>
+  `<button data-act="${action}" class="${cls}">${glyph ? icon(glyph) : ''}${label}</button>`
+const small = (action, label, glyph, disabled = false) =>
+  `<button class="mini" data-act="${action}" aria-label="${label}" title="${label}" ${disabled?'disabled':''}>${icon(glyph)}</button>`
+const options = (labels, active) => labels.map((name,i) =>
+  `<option value="${i}" ${active===name?'selected':''}>${esc(name)}</option>`).join('')
+
+function popup(title, body) {
+  modal.innerHTML = `<div class="cap"><h2 id="modalTitle">${title}</h2>${small('close',t('close'),'close')}</div>
+    ${body}<p id="error" role="alert"></p>`
+  if (!modal.open) modal.showModal()
+  modal.scrollTop = 0
+}
+function dismiss() {
+  if (stage) stage.conn?.close()
+  stage = undefined
+  modal.close()
+  modal.replaceChildren()
+}
+modal.oncancel = e => { e.preventDefault(); dismiss() }
+
+function brand() {
+  document.documentElement.lang = lang ? 'zh-CN' : 'en'
+  $('header').innerHTML = `<nav><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true">
+    <rect width="36" height="36" rx="10" fill="#5848df"/>
+    <path d="M8 11h9c8 0 3 14 11 14M8 25h6c8 0 3-14 11-14h3" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="8" cy="18" r="2" fill="#b8ffdc"/></svg>RowGlimpse</div>
+    <span class="privacy">${icon('shield')}${t('privacy')}</span>
+    <div class="spacer"></div>${button('lang',lang?'EN':'中文','','quiet')}
+    ${small('help',t('help'),'help')}
+    ${button('launch',t('launch'),'upload','primary')}</nav>`
+}
+function demoFiles() {
+  return sample.map(([name, text]) => new File([text], name, {type:'text/csv'}))
+}
+
+async function start() {
+  brand()
+  $('main').innerHTML = `<p>${t('loading')}</p>`
+  try {
+    const conn = client(), files = demoFiles()
+    const meta = await conn.ask('load',{files})
+    const keys = [meta.shared[0]], field = meta.shared[1], query = initial()
+    const result = await conn.ask('index',{keys,field,query})
+    if (!current) {
+      current = { conn, files, keys, ...meta, field, query, result, demo:true }
+      render()
+    } else conn.close()
+  } catch (e) {
+    $('main').textContent = errorText(e)
+  }
+}
+
+function chart(activity, names) {
+  const kinds = ['edited','added','removed']
+  const totals = activity.map(a => a.added+a.edited+a.removed)
+  const max = Math.max(1,...totals)
+  const width = Math.max(530,activity.length*52)
+  const slot = width / activity.length
+  const bar = Math.min(32,slot*.54)
+  const grid = [26,55,84].map(y =>
+    `<path d="M0 ${y}H${width}" stroke="#e7e9f1" stroke-dasharray="4 4"/>`).join('')
+  const bars = activity.map((a,i) => {
+    const x = slot * (i+.5)
+    let y = 84
+    const rects = kinds.map(k => {
+      const h = a[k] / max * 56
+      y -= h
+      return h ? `<rect class="${k}" x="${x-bar/2}" y="${y}" width="${bar}" height="${h}" rx="2"/>` : ''
+    }).join('')
+    const title = names[i]+' · '+(i ? kinds.map(k => t(k)+' '+a[k]).join(' · ') : t('baseline'))
+    return `<g><title>${esc(title)}</title>${rects}
+      <text class="amount" x="${x}" y="${y-7}">${i?number(totals[i]):'–'}</text>
+      <text x="${x}" y="105">${esc(axisName(names,i))}</text></g>`
+  }).join('')
+  return `<section class="activity"><div class="charthead"><h3>${t('chart')}</h3>
+    ${kinds.map(k=>`<span><i class="${k}"></i>${t(k)}</span>`).join('')}</div>
+    <div class="chartscroll"><svg role="img" aria-label="${t('chart')}" width="${width}" height="112"
+    viewBox="0 0 ${width} 112" preserveAspectRatio="none">${grid}${bars}</svg></div></section>`
+}
+function axisName(names, i) {
+  const short = names[i].replace(/\.(csv|tsv)$/i,'')
+  return short.length <= 8 && short.trim() && names.length < 11 ? short : '#'+(i+1)
+}
+function render() {
+  const { keys, field, shared, demo, files, query, result } = current
+  const { counts, activity } = result
+  const names = files.map(f=>f.name)
+  const label = keys.join(' + ')
+  const fields = shared.filter(x=>!keys.includes(x))
+  const focus = counts.hidden && query.filter !== 'hidden'
+  $('main').innerHTML = `<div class="toolbar"><div class="summary">
+    <div class="title"><h1>${t(demo?'sampleTitle':'title')}</h1>${demo?`<span class="demo">${t('example')}</span>`:''}</div>
+    <button class="meta" data-act="settings" title="${t('settings')}">
+    <span>${names.length} ${t('snapshots')} · ${number(counts.all)} ${t('records')} · ${t('key')} ${esc(label)}</span>${icon('settings')}</button></div>
+    <div class="actions"><label class="track">${t('track')} <select id="field">${options(fields,field)}</select></label>
+    ${button('export',t('download'),'download')}</div></div>
+    <div class="overview">
+    <section class="insight">
+      <div class="eyebrow">${icon('reverted')}${t('insight')}</div>
+      <div class="finding"><strong>${number(counts.hidden)}</strong><span>${names.length<3?t('two'):counts.hidden?t('explain'):t('clear')}</span></div>
+      ${button(counts.hidden?(focus?'review':'all'):'settings',counts.hidden?t(focus?'review':'backAll'):t('settings'),'arrow','link')}
+    </section>${chart(activity,names)}</div>
+    <section class="board"><div class="tools">
+      <div class="tabs">${['all','active','hidden','net','stable'].map(k=>
+        `<button data-filter="${k}" aria-pressed="${query.filter===k}">${t(k)} <b>${number(counts[k])}</b></button>`).join('')}</div>
+      <label class="search">${icon('search')}<input type="search" id="search" placeholder="${t('search')}" aria-label="${t('search')}" maxlength="150" value="${esc(query.search)}"></label></div>
+      <div id="grid"></div></section>
+    <footer>${icon('shield')}${t('localNote')}</footer>`
+  drawGrid()
+  $('#field').onchange = e => {
+    current.field = fields[e.target.selectedIndex]
+    current.query = initial()
+    refresh(true)
+  }
+  $('#search').oninput = e => {
+    query.search = e.target.value
+    query.page = 0
+    clearTimeout(refreshTimer)
+    refreshTimer = setTimeout(()=>refresh(false),100)
+  }
+}
+
+function pattern(item) {
+  return ['reverted','gap','temporary','net','stable'].filter(k=>item.flags.includes(k))
+}
+function valueLabel(v) { return v===null?t('absent'):v===''?t('blank'):v }
+function color(v) {
+  if (v===null) return 'missing'
+  if (v==='') return 'empty'
+  if (current.demo) {
+    const palette = new Map([['Resolved',0],['Open',1],['On hold',2],['In progress',3]])
+    if (palette.has(v)) return 'v'+palette.get(v)
+  }
+  let hash = 0
+  for (let i=0;i<v.length;i++) hash = ((hash*31)+v.charCodeAt(i))|0
+  return 'v'+Math.abs(hash)%7
+}
+
+function bands(item) {
+  const boundaries = [0,...item.breaks,item.values.length]
+  return boundaries.slice(1).map((end,i) => {
+    const start = boundaries[i], value = item.values[start], text = esc(valueLabel(value))
+    return `<td colspan="${end-start}"><div class="band ${color(value)}" title="${text}"><span>${text}</span></div></td>`
+  }).join('')
+}
+function drawGrid() {
+  const { keys, files, result, query } = current
+  const { items, total } = result
+  const first = query.page*12
+  const names = files.map(f=>f.name)
+  const headers = names.map((n,i) => `<th title="${esc(n)}"><span>${esc(axisName(names,i))}</span></th>`).join('')
+  const rows = items.map(item => {
+    const k = pattern(item)[0]
+    const id = esc(item.id.join(' · '))
+    return `<tr data-id="${item.index}"><th scope="row"><button title="${id}">${id}</button></th>
+      ${bands(item)}<td class="pattern ${k}">${icon(k)}${t(k)}${icon('next')}</td></tr>`
+  }).join('')
+  $('#grid').innerHTML = total ? `<div class="scroll"><table width="${Math.max(610,260+names.length*100)}"><thead><tr>
+    <th title="${esc(keys.join(' + '))}"><span>${esc(keys.join(' + '))}</span></th>${headers}<th>${t('pattern')}</th>
+    </tr></thead><tbody>${rows}</tbody></table></div><div class="pages">
+    <span role="status">${t('range')} ${number(first+1)}–${number(first+items.length)} / ${number(total)}</span>
+    ${small('prev',t('before'),'before',first===0)}${small('next',t('next'),'next',first+12>=total)}</div>` :
+    `<div class="none"><p role="status">${t('noResults')}</p>${button('all',t('reset'))}</div>`
+}
+
+let revision = 0
+async function refresh(redraw) {
+  clearTimeout(refreshTimer)
+  const owner = current
+  const token = ++revision
+  try {
+    const result = await owner.conn.ask('page',{field:owner.field,query:owner.query})
+    if (token !== revision || owner!==current) return
+    const changed = owner.result.field !== result.field
+    owner.result = result
+    if (redraw || changed) render()
+    else drawGrid()
+  } catch(e) { notify(errorText(e)) }
+}
+
+async function showRecord(index) {
+  const {conn, keys, field, files} = current
+  const row = await conn.ask('detail',{index})
+  const info = row.id.map((v,i) => `<div class="keyline"><b>${esc(keys[i])}</b><code>${esc(v)}</code></div>`).join('')
+  popup(t('details'), `${info}<p>${pattern(row).map(k=>t('explain'+k[0].toUpperCase()+k.slice(1))).join(' ')}</p>
+    <div class="entry"><b>${t('file')}</b><b>${esc(field)}</b><b>${t('record')}</b></div>
+    ${row.values.map((v,i)=>`<div class="entry"><span>${i+1} · ${esc(files[i].name)}</span>
+      <code class="${v===null?'abs':''}">${esc(valueLabel(v?.value??null))}</code><span>${v?v.record:'—'}</span></div>`).join('')}
+    <p>${t('reason')} · ${row.changes}</p><p>${t('full')}</p>`)
+}
+
+function help() {
+  popup(t('help'), `<ol>${[1,2,3,4].map(i=>`<li>${t('help'+i)}</li>`).join('')}</ol>
+    <p>${t('localNote')}</p>${!current.demo?button('demo',t('showDemo'))+' '+t('replace'):''}`)
+}
+function exportsDialog() {
+  popup(t('exportTitle'),`<p>${esc(current.field)} · ${t(current.query.filter)} · ${t('exportInfo')}</p>
+    ${['csv','json'].map(f=>`<button class="export" data-act="${f}">${icon('download')}<b>${f.toUpperCase()}</b><span>${t(f+'Note')}</span></button>`).join('')}
+    <p>${t('localNote')}</p>`)
+}
+async function download(format) {
+  const blob = await current.conn.ask('ledger',{query:current.query,format})
+  if (!modal.open || !modal.querySelector('.export')) return
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'RowGlimpse.'+format
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  dismiss()
+}
+
+document.addEventListener('click', async event => {
+  const el = event.target.closest('[data-act],[data-filter],[data-id]')
+  if (!el || !current) return
+  const {act, filter, id} = el.dataset
+  try {
+    if (id !== undefined) return await showRecord(Number(id))
+    if (filter || act==='review' || act==='all') {
+      current.query = { ...initial(), filter:filter || (act==='review'?'hidden':'all'),
+        search:filter?current.query.search:'' }
+      return refresh(true)
+    }
+    switch(act) {
+      case 'prev': case 'next':
+        current.query.page += act==='next'?1:-1
+        return refresh(false)
+      case 'lang': lang = 1-lang; brand(); render(); return
+      case 'help': return help()
+      case 'export': return exportsDialog()
+      case 'csv': case 'json': return await download(act)
+      case 'close': return dismiss()
+      case 'demo':
+        dismiss()
+        current.conn.close()
+        current = undefined
+        clearTimeout(refreshTimer)
+        return start()
+      default: return await importAction(act,el)
+    }
+  } catch(e) {
+    if (modal.open) $('#error').textContent = errorText(e)
+    else notify(errorText(e))
+  }
+})
