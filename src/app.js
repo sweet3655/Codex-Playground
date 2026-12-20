@@ -97,11 +97,11 @@ async function start() {
   }
 }
 
-function chart(activity, names) {
+function barsFor(activity, names, viewport) {
   const kinds = ['edited','added','removed']
   const totals = activity.map(a => a.added+a.edited+a.removed)
   const max = Math.max(1,...totals)
-  const width = Math.max(530,activity.length*52)
+  const width = Math.max(viewport,activity.length*(viewport < 440 ? 39 : 65))
   const slot = width / activity.length
   const bar = Math.min(32,slot*.54)
   const grid = [26,55,84].map(y =>
@@ -115,14 +115,23 @@ function chart(activity, names) {
       return h ? `<rect class="${k}" x="${x-bar/2}" y="${y}" width="${bar}" height="${h}" rx="2"/>` : ''
     }).join('')
     const title = names[i]+' · '+(i ? kinds.map(k => t(k)+' '+a[k]).join(' · ') : t('baseline'))
-    return `<g><title>${esc(title)}</title>${rects}
+    const control = i ? `tabindex="0" role="button" aria-pressed="${current.query.at===i}" aria-label="${esc(title)}" data-at="${i}"` : ''
+    return `<g ${control}><title>${esc(title)}</title>
+      <rect class="hit" x="${x-slot/2+2}" width="${slot-4}" height="112" rx="6"/>${rects}
       <text class="amount" x="${x}" y="${y-7}">${i?number(totals[i]):'–'}</text>
-      <text x="${x}" y="105">${esc(axisName(names,i))}</text></g>`
+      <text x="${x}" y="105">${esc(slot<45?'#'+(i+1):axisName(names,i))}</text></g>`
   }).join('')
+  return `<svg aria-label="${t('chart')}" width="${width}" height="112">${grid}${bars}</svg>`
+}
+const chartResize = new ResizeObserver(([entry])=>{
+  if (entry.target.isConnected) entry.target.innerHTML = barsFor(current.result.activity,
+    current.files.map(f=>f.name), Math.floor(entry.contentRect.width))
+})
+function chart() {
+  const kinds = ['edited','added','removed']
   return `<section class="activity"><div class="charthead"><h3>${t('chart')}</h3>
     ${kinds.map(k=>`<span><i class="${k}"></i>${t(k)}</span>`).join('')}</div>
-    <div class="chartscroll"><svg role="img" aria-label="${t('chart')}" width="${width}" height="112"
-    viewBox="0 0 ${width} 112" preserveAspectRatio="none">${grid}${bars}</svg></div></section>`
+    <div class="chartscroll" title="${t('hint')}"></div></section>`
 }
 function axisName(names, i) {
   const short = names[i].replace(/\.(csv|tsv)$/i,'')
@@ -130,11 +139,11 @@ function axisName(names, i) {
 }
 function render() {
   const { keys, field, shared, demo, files, query, result } = current
-  const { counts, activity } = result
+  const { counts } = result
   const names = files.map(f=>f.name)
   const label = keys.join(' + ')
   const fields = shared.filter(x=>!keys.includes(x))
-  const focus = counts.hidden && query.filter !== 'hidden'
+  const focus = counts.hidden && (query.filter !== 'hidden' || query.at || query.search)
   $('main').innerHTML = `<div class="toolbar"><div class="summary">
     <div class="title"><h1>${t(demo?'sampleTitle':'title')}</h1>${demo?`<span class="demo">${t('example')}</span>`:''}</div>
     <button class="meta" data-act="settings" title="${t('settings')}">
@@ -144,15 +153,18 @@ function render() {
     <div class="overview">
     <section class="insight">
       <div class="eyebrow">${icon('reverted')}${t('insight')}</div>
-      <div class="finding"><strong>${number(counts.hidden)}</strong><span>${names.length<3?t('two'):counts.hidden?t('explain'):t('clear')}</span></div>
+      <div class="finding"><strong>${number(counts.hidden)}</strong><span>${names.length<3?t('two'):counts.hidden?t(counts.hidden===1?'single':'explain'):t('clear')}</span></div>
       ${button(counts.hidden?(focus?'review':'all'):'settings',counts.hidden?t(focus?'review':'backAll'):t('settings'),'arrow','link')}
-    </section>${chart(activity,names)}</div>
+    </section>${chart()}</div>
     <section class="board"><div class="tools">
       <div class="tabs">${['all','active','hidden','net','stable'].map(k=>
         `<button data-filter="${k}" aria-pressed="${query.filter===k}">${t(k)} <b>${number(counts[k])}</b></button>`).join('')}</div>
       <label class="search">${icon('search')}<input type="search" id="search" placeholder="${t('search')}" aria-label="${t('search')}" maxlength="150" value="${esc(query.search)}"></label></div>
+      ${query.at?`<div class="interval">${icon('stack')}<b>${t('interval')}</b><span>${esc(intervalLabel())}</span>${small('clearTime',t('clearTime'),'close')}</div>`:''}
       <div id="grid"></div></section>
     <footer>${icon('shield')}${t('localNote')}</footer>`
+  chartResize.disconnect()
+  chartResize.observe($('.chartscroll'))
   drawGrid()
   $('#field').onchange = e => {
     current.field = fields[e.target.selectedIndex]
@@ -165,6 +177,10 @@ function render() {
     clearTimeout(refreshTimer)
     refreshTimer = setTimeout(()=>refresh(false),100)
   }
+}
+function intervalLabel() {
+  const {files,query:{at}} = current
+  return at?`#${at} ${files[at-1].name} → #${at+1} ${files[at].name}`:''
 }
 
 function pattern(item) {
@@ -208,6 +224,12 @@ function drawGrid() {
     <span role="status">${t('range')} ${number(first+1)}–${number(first+items.length)} / ${number(total)}</span>
     ${small('prev',t('before'),'before',first===0)}${small('next',t('next'),'next',first+12>=total)}</div>` :
     `<div class="none"><p role="status">${t('noResults')}</p>${button('all',t('reset'))}</div>`
+  if (total && query.at) {
+    const scroller = $('.scroll')
+    const col = $('thead tr').cells[query.at+1]
+    scroller.scrollLeft = col.offsetLeft - scroller.clientWidth/2
+    col.classList.add('selected')
+  }
 }
 
 let revision = 0
@@ -230,18 +252,24 @@ async function showRecord(index) {
   const row = await conn.ask('detail',{index})
   const info = row.id.map((v,i) => `<div class="keyline"><b>${esc(keys[i])}</b><code>${esc(v)}</code></div>`).join('')
   popup(t('details'), `${info}<p>${pattern(row).map(k=>t('explain'+k[0].toUpperCase()+k.slice(1))).join(' ')}</p>
+    <label class="track"><input type="checkbox" id="literal">${t('literal')}</label>
     <div class="entry"><b>${t('file')}</b><b>${esc(field)}</b><b>${t('record')}</b></div>
     ${row.values.map((v,i)=>`<div class="entry"><span>${i+1} · ${esc(files[i].name)}</span>
-      <code class="${v===null?'abs':''}">${esc(valueLabel(v?.value??null))}</code><span>${v?v.record:'—'}</span></div>`).join('')}
+      <code class="${!v?.value?'abs':''}">${esc(valueLabel(v?.value??null))}</code><span>${v?v.record:'—'}</span></div>`).join('')}
     <p>${t('reason')} · ${row.changes}</p><p>${t('full')}</p>`)
+  const strings = [...row.id,...row.values.map(v=>v?.value??null)]
+  $('#literal').onchange = e => modal.querySelectorAll('code').forEach((code,i)=>{
+    code.textContent = e.target.checked ? JSON.stringify(strings[i]) : valueLabel(strings[i])
+  })
 }
 
 function help() {
   popup(t('help'), `<ol>${[1,2,3,4].map(i=>`<li>${t('help'+i)}</li>`).join('')}</ol>
-    <p>${t('localNote')}</p>${!current.demo?button('demo',t('showDemo'))+' '+t('replace'):''}`)
+    <p>${t('hint')}</p><p>${t('localNote')}</p>${!current.demo?button('demo',t('showDemo'))+' '+t('replace'):''}`)
 }
 function exportsDialog() {
   popup(t('exportTitle'),`<p>${esc(current.field)} · ${t(current.query.filter)} · ${t('exportInfo')}</p>
+    <b>${esc(intervalLabel())}</b>
     ${['csv','json'].map(f=>`<button class="export" data-act="${f}">${icon('download')}<b>${f.toUpperCase()}</b><span>${t(f+'Note')}</span></button>`).join('')}
     <p>${t('localNote')}</p>`)
 }
@@ -256,15 +284,26 @@ async function download(format) {
   dismiss()
 }
 
+document.addEventListener('keydown', event => {
+  if (event.target.matches('[data-at]') && ['Enter',' '].includes(event.key)) {
+    event.preventDefault()
+    event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))
+  }
+})
 document.addEventListener('click', async event => {
-  const el = event.target.closest('[data-act],[data-filter],[data-id]')
+  const el = event.target.closest('[data-act],[data-filter],[data-id],[data-at]')
   if (!el || !current) return
-  const {act, filter, id} = el.dataset
+  const {act, filter, id, at} = el.dataset
   try {
+    if (at || act==='clearTime') {
+      const selected = Number(at) || null
+      current.query = {...initial(),at:current.query.at===selected?null:selected}
+      return refresh(true)
+    }
     if (id !== undefined) return await showRecord(Number(id))
     if (filter || act==='review' || act==='all') {
       current.query = { ...initial(), filter:filter || (act==='review'?'hidden':'all'),
-        search:filter?current.query.search:'' }
+        search:filter?current.query.search:'', at:filter?current.query.at:null }
       return refresh(true)
     }
     switch(act) {

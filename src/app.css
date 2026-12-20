@@ -66,7 +66,15 @@ i{width:9px;height:9px;border-radius:3px}
 .added{background:#23ac92;fill:#23ac92}
 .removed{background:#f0826f;fill:#f0826f}
 .chartscroll,.scroll,.tabs{overflow:auto;scrollbar-width:thin}
-.chartscroll svg{display:block;min-width:100%;font:12px "Segoe UI",sans-serif;fill:#636b82;text-anchor:middle}
+.chartscroll svg{display:block;font:12px "Segoe UI",sans-serif;fill:#636b82;text-anchor:middle}
+.chartscroll .hit{fill:transparent}
+.chartscroll [data-at]{cursor:pointer}
+.chartscroll [data-at]:is(:hover,:focus-visible,[aria-pressed=true]) .hit{fill:#edeaff}
+.interval{display:flex;align-items:center;gap:10px;padding:4px 16px;background:#f1efff;color:#4639ad;font-size:13px}
+.interval b{flex-shrink:0}
+.interval span{overflow-wrap:anywhere;min-width:0}
+.interval button{margin-left:auto}
+th.selected{background:#e5e2ff;color:#332397}
 .chartscroll .amount{font-weight:650;fill:#3c4158}
 .tools{justify-content:space-between;padding:17px 20px;gap:12px}
 .tabs{gap:3px}
@@ -90,7 +98,7 @@ tbody tr{cursor:pointer}
 tbody tr:not(:last-child)>*{border-bottom:1px solid #edeff5}
 tbody tr:hover,tbody tr:hover th,tbody tr:focus-within,tbody tr:focus-within th{background:#f7f7ff;color:var(--purple)}
 .band{height:30px;line-height:30px;border-radius:6px;padding:0 6px;text-align:center;font-weight:550;font-size:12px}
-.band span{position:sticky;left:128px;width:fit-content;max-width:min(100%,42vw);margin:auto}
+.band span{position:sticky;left:128px;right:12px;width:fit-content;max-width:min(100%,42vw);margin:auto}
 .v0{background:#daf5eb;color:#126b54}
 .v1{background:#e1ecff;color:#2757a4}
 .v2{background:#fef0cf;color:#855309}
@@ -168,7 +176,7 @@ input[type=checkbox]{accent-color:var(--purple);height:17px;width:17px;flex-shri
  .finding{grid-column:span 2}
  .charthead{gap:8px}
  .charthead h3{font-size:14px}
- .chartscroll svg{min-width:0;max-width:none}
+ .chartscroll svg{font-size:11px}
  .tools{padding:12px}
  .actions{width:100%;justify-content:space-between;gap:8px}
  .track select{min-width:0;max-width:44vw}

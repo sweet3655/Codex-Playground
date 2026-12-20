@@ -31,11 +31,21 @@ export function openHistory(input, keys, field) {
   return { ...history, shared:input.shared, view:inspect(history, field) }
 }
 
-function matches(session, { filter, search }) {
+function changedAt(points, columns, time) {
+  const next = points.findIndex(p => p.time >= time)
+  const before = points[next < 0 ? points.length - 1 : next - 1]
+  const after = points[next]
+  const oldValue = before?.time === time - 1 ? before.row[columns[time-1]] : null
+  const newValue = after?.time === time ? after.row[columns[time]] : null
+  return oldValue !== newValue
+}
+
+function matches(session, { filter, search, at }) {
   const { tracks, view } = session
   const needle = search.toLowerCase()
   return view.items.filter(item => {
     if (filter !== 'all' && !item.flags.includes(filter)) return false
+    if (at && !changedAt(tracks[item.index].points, view.columns, at)) return false
     return !needle || item.id.some(v => v.toLowerCase().includes(needle)) ||
       tracks[item.index].points.some(p => p.row[view.columns[p.time]].toLowerCase().includes(needle))
   })
@@ -93,6 +103,7 @@ export function ledger(session, query, format) {
     const { id, points } = tracks[item.index]
     for (const e of transitions(points, columns, tables.length)) {
       const t = e.time
+      if (query.at && query.at !== t) continue
       const before = e.before?.row[columns[t-1]] ?? null
       const after = e.after?.row[columns[t]] ?? null
       const fromRecord = e.before?.record ?? null

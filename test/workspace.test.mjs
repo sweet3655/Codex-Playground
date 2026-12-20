@@ -6,6 +6,18 @@ import { parseTable } from '../src/parse.js'
 const input = (...strings) => readFiles(strings.map((s, i) => new File([s], i + '.csv')))
 const base = { search:'', filter:'all', page:0 }
 
+test('a selected interval isolates additions, edits and removals in the grid and ledger', async () => {
+  const data = await input('id,v\n1,\n3,z', 'id,v\n2,a\n3,z', 'id,v\n2,b\n1,a\n3,z','id,v\n1,a')
+  const s = openHistory(data, ['id'], 'v')
+  for (const [at,ids] of [[1,['1','2']], [2,['1','2']], [3,['3','2']]]) {
+    const q = {...base,at}
+    assert.deepEqual(page(s,q).items.flatMap(x=>x.id),ids)
+    const result = JSON.parse(await ledger(s,q,'json').text())
+    assert.deepEqual(result.events.flatMap(x=>x.id),ids)
+    assert.ok(result.events.every(e=>e.to===at+1))
+  }
+})
+
 test('timeline splits unequal values even if shortened labels coincide', async () => {
   const data = await input(...['x','y','x'].map(v => 'id,v\n1,'+'a'.repeat(119)+'🌱'+v))
   const s = openHistory(data, ['id'], 'v')
