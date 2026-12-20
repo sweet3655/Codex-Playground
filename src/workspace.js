@@ -51,7 +51,7 @@ function values(session, item, full) {
 }
 
 function shortText(x) {
-  return x.length > 120 ? x.slice(0, 120) + '…' : x
+  return x.length > 120 ? x.slice(0, 120).replace(/[\uD800-\uDBFF]$/, '') + '…' : x
 }
 
 export function page(session, query) {
@@ -59,7 +59,9 @@ export function page(session, query) {
   const found = matches(session, query)
   const start = query.page * 12
   const items = found.slice(start, start + 12).map(item => ({
-    ...item, id:item.id.map(shortText), values:values(session, item, false)
+    ...item, id:item.id.map(shortText), values:values(session, item, false),
+    breaks:[...transitions(session.tracks[item.index].points, session.view.columns,
+      session.tables.length)].map(e => e.time)
   }))
   return { counts, activity, field, items, total:found.length }
 }

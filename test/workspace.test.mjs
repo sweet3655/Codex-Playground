@@ -6,6 +6,15 @@ import { parseTable } from '../src/parse.js'
 const input = (...strings) => readFiles(strings.map((s, i) => new File([s], i + '.csv')))
 const base = { search:'', filter:'all', page:0 }
 
+test('timeline splits unequal values even if shortened labels coincide', async () => {
+  const data = await input(...['x','y','x'].map(v => 'id,v\n1,'+'a'.repeat(119)+'🌱'+v))
+  const s = openHistory(data, ['id'], 'v')
+  const row = page(s, base).items[0]
+  assert.deepEqual(row.breaks,[1,2])
+  assert.equal(row.values[0], 'a'.repeat(119)+'…')
+  assert.ok(detail(s,0).values[1].value.endsWith('🌱y'))
+})
+
 test('schema intersections, value search and precise ledger across column moves', async () => {
   const data = await input('id,x,v\n01,1,a\n02,1,', 'v\tid\n"=1+2"\t01\nb\t03', 'id,v\n01,a\n02,b')
   assert.deepEqual(data.shared, ['id','v'])
