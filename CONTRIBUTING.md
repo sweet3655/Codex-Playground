@@ -1,0 +1,45 @@
+# Contributing / 参与开发
+
+Use synthetic or redistributable examples. Never attach production exports, private paths or customer logs. If a defect involves a key, reduce it to two or three snapshots and document the expected sequence. 复现请提供最小合成快照、预期变化、浏览器版本和操作顺序，勿附业务原表。
+
+## Local checks
+
+Node 22+ runs core tests and produces the complete page. No package manager is needed for these commands.
+
+```sh
+node --test
+node scripts/bench.mjs
+node scripts/build.mjs
+```
+
+For browser checks, use Playwright 1.62.1. The helper looks first for a project installation and then beside the current Node runtime. The following optional setup uses npm and Chromium.
+
+```sh
+npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+npx playwright install chromium
+node scripts/e2e.mjs
+```
+
+With installed browsers pass `chrome` or `msedge` as the first argument. The tests require writable temporary browser profiles and download directories. Set APP_PATH to test an extracted HTML file, or CAPTURE=1 to regenerate screenshots from the synthetic demo. To exercise a longer session run `node scripts/soak.mjs chrome 180`. The final number controls seconds.
+
+## Layout
+
+| Path | Responsibility |
+|---|---|
+| src/parse.js | Strict delimited text reader, bounds, logical record errors |
+| src/history.js | Sparse ID index, transitions and per-field history patterns |
+| src/workspace.js | Decode and limit input, filter, page, inspect and export |
+| src/worker.js | One input per Worker, asynchronous message protocol |
+| src/app.js, import.js, labels.js, app.css | UI and local import lifecycle, bilingual strings |
+| scripts/build.mjs | Bundle into one offline HTML, hash inline scripts and styles |
+| examples/ | Synthetic CSVs embedded during build |
+
+The worker bundler expects named one-line imports and globally distinct declarations. Keep UI scripts free of dynamic code evaluation. Escape user data at HTML boundaries. Preserve empty-string versus absence, duplicate-key rejection, and exact identifiers. Add a regression test for every behavior change. For UI changes inspect desktop and narrow views, verify keyboard and pointer interaction, and check both languages.
+
+## Packaging
+
+In PowerShell 7 run `./scripts/package.ps1`. It rebuilds the page and writes a ZIP and SHA256SUMS.txt under dist. Verify the hashes and run the browser suite on a fresh extraction. ZIP timestamps can vary. Do not commit dist, publish packages or change the license without the owner's authorization.
+
+The workflow in .github/workflows/check.yml runs tests, a benchmark, build, Chromium smoke checks and packaging. It has read-only repository permissions and no release step.
+
+首版优先接受能复现的数据正确性、可读性和性能改进。变更须同步中英文文案。开发检查见上述命令，界面改动须实际渲染并跑端到端用例。许可尚未确定，当前仅限本地协作。
