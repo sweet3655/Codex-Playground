@@ -139,6 +139,16 @@ code{font:13px/1.55 Consolas,monospace;white-space:pre-wrap;min-width:0;unicode-
 .source{padding:4px 10px;gap:4px}
 .source b{color:var(--muted);min-width:24px;font-size:12px}
 .source span{margin-right:auto;font-size:13px}
+.source small,.filecount{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.filecount{margin:2px 0 9px;font-size:13px}
+.progressGoal,.jump{display:flex;gap:8px;align-items:center}
+.jump{font-variant-numeric:tabular-nums;white-space:nowrap}
+.jump input{width:74px;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.progressGoal{justify-content:space-between;color:var(--muted)}
+.progressGoal span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progressGoal b{color:var(--purple)}
+progress{width:100%;height:14px;margin:12px 0 0;accent-color:var(--purple)}
+#progressInfo{font-size:13px;font-variant-numeric:tabular-nums}
 .source .mini{min-height:29px;width:29px}
 .source:nth-child(odd){background:#f8f9fc}
 .choices{margin:16px 0;gap:14px}
@@ -190,6 +200,9 @@ input[type=checkbox]{accent-color:var(--purple);height:17px;width:17px;flex-shri
  .source{padding-inline:4px}
 }
 @media(max-width:440px){
+ .pages{flex-wrap:wrap;gap:2px}
+ .jump input{width:68px}
+ .pages:has(.jump) span{flex-basis:100%}
  nav .primary .icon{display:none}
  .brand{font-size:16px}
  nav .mini{width:30px}

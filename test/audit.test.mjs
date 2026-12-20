@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { indexHistory, inspect, transitions } from '../src/history.js'
+import { transitions } from '../src/history.js'
+import { fromRows } from '../scripts/from-rows.mjs'
 
-test('switching fields reuses the same history and preserves exact source records', () => {
+test('switching fields preserves exact source records', () => {
   const tables = [
     { name: 'first', header: ['id', 'state', 'qty'], rows: [
       ['north', 'hold', '100'], ['south', 'ok', '8']
@@ -15,17 +16,17 @@ test('switching fields reuses the same history and preserves exact source record
     ] }
   ]
   const source = structuredClone(tables)
-  const history = indexHistory(tables, ['id'])
-  const state = inspect(history, 'state')
-  const qty = inspect(history, 'qty')
-  assert.deepEqual(state.counts, {
+  const state = fromRows(tables, ['id'], 'state')
+  const qty = fromRows(tables, ['id'], 'qty')
+  assert.deepEqual(state.view.counts, {
     all: 3, stable: 1, active: 2, net: 0, hidden: 2, gap: 0, reverted: 1, temporary: 1
   })
-  assert.deepEqual(qty.counts, {
+  assert.deepEqual(qty.view.counts, {
     all: 3, stable: 1, active: 2, net: 1, hidden: 1, gap: 0, reverted: 0, temporary: 1
   })
-  const ledger = result => result.items.flatMap(({ index, id }) => {
-    const events = transitions(history.tracks[index].points, result.columns, tables.length)
+  const ledger = ({store}) => store.ids.flatMap((_,index) => {
+    const id = store.id(index)
+    const events = transitions(store.points(index), tables.length)
     return Array.from(events, ({ kind, time, before, after }) =>
       [id[0], kind, time, before?.record, after?.record])
   })
@@ -48,11 +49,11 @@ test('a hundred sparse snapshots attribute removals to the first empty period on
   tables[0].rows = [['A', ''], ['B', 'x'], ['C', 'before']]
   tables[50].rows = [['A', 'null'], ['D', '']]
   tables[99].rows = [['C', 'after'], ['A', ''], ['B', 'x']]
-  const result = inspect(indexHistory(tables, ['id']), 'v')
+  const result = fromRows(tables, ['id'], 'v').view
   assert.deepEqual(result.counts, {
     all: 4, active: 4, stable: 0, net: 1, hidden: 4, gap: 3, reverted: 1, temporary: 1
   })
-  assert.deepEqual(result.items.map(item => item.changes), [4, 2, 2, 2])
+  assert.deepEqual([...result.changes], [4, 2, 2, 2])
   const activity = tables.map(() => ({ added: 0, removed: 0, edited: 0 }))
   activity[1].removed = 3
   activity[50].added = 2
@@ -67,10 +68,10 @@ test('key tuples preserve Unicode forms, whitespace, quotes and prototype-like n
   const rows = ids.map((id, i) => [id, 'same', String(i)])
   const first = { name: 'a', header: ['__proto__', 'location', 'constructor'], rows }
   const second = { ...first, name: 'b', rows: rows.toReversed() }
-  const history = indexHistory([first, second], ['location', '__proto__'])
-  const result = inspect(history, 'constructor')
-  assert.deepEqual(result.items.map(item => item.id), ids.map(id => ['same', id]))
-  assert.equal(result.counts.stable, ids.length)
-  assert.throws(() => inspect(history, '__proto__'), /selection/)
-  assert.throws(() => indexHistory([first, second], ['location', 'location']), /selection/)
+  const keys = ['location','__proto__']
+  const {store,view} = fromRows([first, second], keys, 'constructor')
+  assert.deepEqual(store.ids.map((_,i) => store.id(i)), ids.map(id => ['same', id]))
+  assert.equal(view.counts.stable, ids.length)
+  assert.throws(() => fromRows([first,second], keys, '__proto__'), /selection/)
+  assert.throws(() => fromRows([first,second], ['location','location'],'constructor'), /selection/)
 })

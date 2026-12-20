@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { indexHistory, inspect, transitions } from '../src/history.js'
+import { transitions } from '../src/history.js'
+import { fromRows } from '../scripts/from-rows.mjs'
 
 function run(...series) {
   const tables = series[0].map((_, t) => ({
     name: String(t), header: ['id', 'v', 'noise'],
     rows: series.flatMap((s, i) => s[t] === null ? [] : [[String(i), s[t], String(t)]])
   }))
-  const data = indexHistory(tables, ['id'])
-  return inspect(data, 'v')
+  return fromRows(tables, ['id'], 'v').view
 }
 
 test('endpoint diff misses three histories, despite unrelated net edits', () => {
@@ -31,7 +31,7 @@ test('overlapping signals count distinct IDs and respect a net change', () => {
 test('composite identity, reordering, exact text and actionable errors', () => {
   const a = { name:'a', header:['k','j','v'], rows:[['a|b','c','01'], ['a','b|c','2']] }
   const b = { name:'b', header:['v','j','k'], rows:[['2','b|c','a'], ['1','c','a|b']] }
-  const compare = () => inspect(indexHistory([a,b], ['k','j']), 'v').counts
+  const compare = () => fromRows([a,b], ['k','j'], 'v').view.counts
   assert.equal(compare().net, 1)
   assert.equal(compare().hidden, 0)
   b.rows.push(b.rows[0])
@@ -45,8 +45,8 @@ test('sparse ledger matches dense reference for every 6-period three-state serie
     const values = Array.from({length:6}, (_, i) => [null,'','0'][Math.floor(n / 3**i)%3])
     const expected = values.flatMap((v, i) => !i || v === values[i-1] ? [] :
       [[i, v === null ? 'removed' : values[i-1] === null ? 'added' : 'edited']])
-    const points = values.flatMap((v, time) => v === null ? [] : [{time, row:[v]}])
-    const actual = [...transitions(points, Array(6).fill(0), 6)]
+    const points = values.flatMap((v, time) => v === null ? [] : [{time, value:v}])
+    const actual = [...transitions(points, 6)]
     assert.deepEqual(actual.map(e => [e.time, e.kind]), expected)
     const { counts } = run(values)
     assert.equal(counts.active, Number(expected.length > 0))

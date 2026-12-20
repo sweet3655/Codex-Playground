@@ -10,6 +10,12 @@ function begin(edit, files) {
   if (files) addFiles(files)
   else chooseFiles()
 }
+function switchField(field) {
+  if (stage || field===current.field) return
+  const { files, keys, encoding, delimiter, demo } = current
+  stage = { files, keys, encoding, delimiter, demo, field }
+  return processStage('switch')
+}
 function addFiles(files) {
   const incoming = [...files]
   if (incoming.some(f => !/\.(csv|tsv)$/i.test(f.name))) {
@@ -32,8 +38,9 @@ function sortFiles() {
 }
 function chooseFiles() {
   const { files, encoding, delimiter } = stage
+  const bytes = files.reduce((n,f)=>n+f.size,0)
   const list = files.map((f,i)=>`<div class="source" data-source="${i}">
-    <b>${i+1}</b><span title="${esc(f.name)}">${esc(f.name)}</span>
+    <b>${i+1}</b><span title="${esc(f.name)}">${esc(f.name)}</span><small>${byteSize(f.size)}</small>
     ${small('up',t('up'),'up',i===0)}${small('down',t('down'),'down',i===files.length-1)}
     ${small('remove',t('remove'),'close')}</div>`).join('')
   const seps = ['auto','comma','tab','semi'].map(t)
@@ -41,6 +48,7 @@ function chooseFiles() {
     <button class="drop" data-act="browse">${icon('upload')}<b>${t('drop')}</b>
     <span>${t('formatNote')}</span><em>${files.length?t('add'):t('browse')}</em></button>
     ${files.length?`<div class="cap"><b>${t('order')}</b>${button('sort',t('sort'),'','quiet')}</div>
+    <p class="filecount">${files.length} ${t('snapshots')} · ${byteSize(bytes)}</p>
     <div class="sources">${list}</div>`:''}
     <div class="choices"><label>${t('separator')}<select id="delimiter">${options(seps,seps[separators.indexOf(delimiter)])}</select></label>
     <label>${t('encoding')}<select id="encoding">${options(encodings,encoding)}</select></label></div>
@@ -51,13 +59,14 @@ function chooseFiles() {
 }
 
 function chooseColumns() {
-  const {shared,files,sizes} = stage
+  const {shared,files,bytes} = stage
   let selected = stage.keys.filter(k => shared.includes(k))
   if (!selected.length) selected = [shared.find(x=>/(^id$|[ _]id$|编号$|^sku$)/i.test(x)) ?? shared[0]]
-  popup(t('configure'),`<p>${files.length} ${t('snapshots')} · ${number(sizes.reduce((a,b)=>a+b,0))} ${t('records')}</p>
+  popup(t('configure'),`<p>${files.length} ${t('snapshots')} · ${byteSize(bytes)}</p>
     <b>${t('keys')}</b><p>${t('keyHint')}</p>
     <div class="checks">${shared.map((k,i)=>`<label><input type="checkbox" value="${i}" ${selected.includes(k)?'checked':''}><code>${esc(k)}</code></label>`).join('')}</div>
     <label class="track setup">${t('track')} <select id="track"></select></label>
+    <p>${t('streaming')}</p>
     <div class="end">${button('back',t('back'),'before')}${button('index',t('start'),'stack','primary')}</div>`)
   function update() {
     stage.keys = [...modal.querySelectorAll('input:checked')].map(x=>shared[x.value])
@@ -76,27 +85,31 @@ function chooseColumns() {
 async function processStage(action) {
   const owner = stage
   const { files, delimiter, encoding, keys, field } = owner
-  popup(t('loading'),'')
+  beginProgress(action==='load'?'preview':'reading')
   try {
-    if (action==='load') {
+    if (action!=='index') {
       owner.conn = client()
-      const meta = await owner.conn.ask(action,{files,delimiter,encoding})
+      const meta = await owner.conn.ask('load',{files,delimiter,encoding},showProgress)
       if (owner !== stage) return
       Object.assign(owner,meta)
-      chooseColumns()
-    } else {
-      const query = initial()
-      const result = await owner.conn.ask(action,{keys,field,query})
-      if (owner !== stage) return
-      clearTimeout(refreshTimer)
-      current.conn.close()
-      current = {...owner, query, result}
-      stage = undefined
-      dismiss()
-      render()
+      if (action==='load') return chooseColumns()
     }
+    const query = initial()
+    const result = await owner.conn.ask('index',{keys,field,query},showProgress)
+    if (owner !== stage) return
+    clearTimeout(refreshTimer)
+    current.conn.close()
+    current = {...owner, query, result}
+    stage = undefined
+    dismiss()
+    render()
   } catch(e) {
     if (owner !== stage) return
+    if (action==='switch') {
+      dismiss()
+      popup(t('unchanged'),`<p>${esc(errorText(e))}</p>`)
+      return
+    }
     if (action==='load') {
       owner.conn?.close()
       chooseFiles()

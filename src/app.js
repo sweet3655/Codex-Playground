@@ -4,7 +4,13 @@ const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;'
 const number = n => n.toLocaleString('en-US')
 const modal = $('dialog')
 const initial = () => ({ filter:'all', search:'', page:0 })
-let current, stage, refreshTimer, noticeTimer
+let current, stage, refreshTimer, noticeTimer, exportRun
+
+function byteSize(bytes) {
+  if (bytes < 1024) return bytes+' B'
+  const unit = Math.min(3,Math.floor(Math.log2(bytes)/10))
+  return (bytes / 1024**unit).toFixed(2)+' '+['B','KiB','MiB','GiB'][unit]
+}
 
 function client() {
   const url = URL.createObjectURL(new Blob([workerSource], {type:'text/javascript'}))
@@ -14,6 +20,10 @@ function client() {
   let serial = 0
   worker.onmessage = ({data}) => {
     const h = pending.get(data.ticket)
+    if (data.progress) {
+      h?.progress?.(data.progress)
+      return
+    }
     if (h) data.error ? h.reject(data.error) : h.resolve(data.value)
     pending.delete(data.ticket)
   }
@@ -22,15 +32,17 @@ function client() {
     pending.clear()
   }
   return {
-    ask(action, params = {}) {
+    ask(action, params = {}, progress) {
       return new Promise((resolve,reject) => {
         const ticket = ++serial
-        pending.set(ticket, {resolve,reject})
+        pending.set(ticket, {resolve,reject,progress})
         worker.postMessage({ticket, action, ...params})
       })
     },
+    cancelExport() { worker.postMessage({action:'cancelExport'}) },
     close() {
       worker.terminate()
+      for (const h of pending.values()) h.reject({code:'stopped'})
       pending.clear()
     }
   }
@@ -58,12 +70,32 @@ function popup(title, body) {
   modal.scrollTop = 0
 }
 function dismiss() {
+  if (exportRun) exportRun.conn.cancelExport()
+  exportRun = undefined
   if (stage) stage.conn?.close()
   stage = undefined
   modal.close()
   modal.replaceChildren()
 }
 modal.oncancel = e => { e.preventDefault(); dismiss() }
+
+function beginProgress(phase) {
+  popup(t(phase),`<div class="progressGoal"><span id="progressName"></span><b id="progressPercent"></b></div>
+    <progress aria-labelledby="modalTitle" max="1"></progress><p id="progressInfo" role="status"></p>
+    <div class="end">${button('close',t('stop'))}</div>`)
+}
+function showProgress({phase,done,total,time,rows,fraction,events}) {
+  if (!$('dialog progress')) return
+  const pct = Math.min(1,done/Math.max(1,total))
+  $('#modalTitle').textContent = t(phase)
+  $('dialog progress').value = pct
+  $('#progressPercent').textContent = Math.floor(100*pct)+'%'
+  $('#progressName').textContent = phase==='reading' ? stage.files[time].name :
+    number(done)+' / '+number(total)+' '+t(phase==='preview'?'snapshots':'records')
+  $('#progressInfo').textContent = phase==='reading' ?
+    `${byteSize(done)} / ${byteSize(total)} · ${number(rows)} ${t('rows')} · ${t('allowance')} ${Math.floor(fraction*100)}%` :
+    phase==='exporting' ? number(events)+' '+t('events') : ''
+}
 
 function brand() {
   document.documentElement.lang = lang ? 'zh-CN' : 'en'
@@ -167,9 +199,9 @@ function render() {
   chartResize.observe($('.chartscroll'))
   drawGrid()
   $('#field').onchange = e => {
-    current.field = fields[e.target.selectedIndex]
-    current.query = initial()
-    refresh(true)
+    const selected = fields[e.target.selectedIndex]
+    e.target.selectedIndex = fields.indexOf(current.field)
+    switchField(selected)
   }
   $('#search').oninput = e => {
     query.search = e.target.value
@@ -222,13 +254,25 @@ function drawGrid() {
     <th title="${esc(keys.join(' + '))}"><span>${esc(keys.join(' + '))}</span></th>${headers}<th>${t('pattern')}</th>
     </tr></thead><tbody>${rows}</tbody></table></div><div class="pages">
     <span role="status">${t('range')} ${number(first+1)}–${number(first+items.length)} / ${number(total)}</span>
-    ${small('prev',t('before'),'before',first===0)}${small('next',t('next'),'next',first+12>=total)}</div>` :
+    ${small('prev',t('before'),'before',first===0)}
+    ${total>120?`<label class="jump">${t('page')}<input type="number" min="1" max="${Math.ceil(total/12)}" value="${query.page+1}"> / ${number(Math.ceil(total/12))}</label>`:''}
+    ${small('next',t('next'),'next',first+12>=total)}</div>` :
     `<div class="none"><p role="status">${t('noResults')}</p>${button('all',t('reset'))}</div>`
   if (total && query.at) {
     const scroller = $('.scroll')
     const col = $('thead tr').cells[query.at+1]
     scroller.scrollLeft = col.offsetLeft - scroller.clientWidth/2
     col.classList.add('selected')
+  }
+  const jump = $('.jump input')
+  if (jump) {
+    jump.onchange = () => {
+      const target = jump.valueAsNumber - 1
+      if (!Number.isSafeInteger(target) || target < 0 || target*12 >= total)
+        return jump.value = query.page+1
+      if (target !== query.page) { query.page = target; refresh(false) }
+    }
+    jump.onkeydown = e => { if (e.key==='Enter') jump.blur() }
   }
 }
 
@@ -238,13 +282,13 @@ async function refresh(redraw) {
   const owner = current
   const token = ++revision
   try {
-    const result = await owner.conn.ask('page',{field:owner.field,query:owner.query})
+    const result = await owner.conn.ask('page',{query:owner.query})
     if (token !== revision || owner!==current) return
     const changed = owner.result.field !== result.field
     owner.result = result
     if (redraw || changed) render()
     else drawGrid()
-  } catch(e) { notify(errorText(e)) }
+  } catch(e) { if (owner===current) notify(errorText(e)) }
 }
 
 async function showRecord(index) {
@@ -274,8 +318,20 @@ function exportsDialog() {
     <p>${t('localNote')}</p>`)
 }
 async function download(format) {
-  const blob = await current.conn.ask('ledger',{query:current.query,format})
-  if (!modal.open || !modal.querySelector('.export')) return
+  const owner = exportRun = {conn:current.conn}
+  beginProgress('exporting')
+  let blob
+  try {
+    blob = await owner.conn.ask('ledger',{query:current.query,format},showProgress)
+  } catch (e) {
+    if (owner !== exportRun) return
+    exportRun = undefined
+    exportsDialog()
+    $('#error').textContent = errorText(e)
+    return
+  }
+  if (owner !== exportRun) return
+  exportRun = undefined
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = 'RowGlimpse.'+format
@@ -308,7 +364,8 @@ document.addEventListener('click', async event => {
     }
     switch(act) {
       case 'prev': case 'next':
-        current.query.page += act==='next'?1:-1
+        current.query.page = Math.min(Math.ceil(current.result.total/12)-1,
+          Math.max(0,current.query.page+(act==='next'?1:-1)))
         return refresh(false)
       case 'lang': lang = 1-lang; brand(); render(); return
       case 'help': return help()

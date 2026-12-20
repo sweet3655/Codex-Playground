@@ -10,7 +10,7 @@ const example = await Promise.all((await readdir(join(root,'examples'))).sort()
 
 // The standalone build accepts only the project's flat, named ESM declarations.
 // Imported symbols use the same names in the concatenated worker scope.
-const worker = (await Promise.all(['history','parse','workspace','worker']
+const worker = (await Promise.all(['history','parse','storage','workspace','export','worker']
   .map(name => read('src/'+name+'.js')))).join('\n')
   .replace(/^import [^\n]+$/gm,'').replace(/^export /gm,'')
 const inline = obj => JSON.stringify(obj).replaceAll('<','\\u003c')

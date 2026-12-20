@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { indexHistory, inspect } from '../src/history.js'
+import { fromRows } from './from-rows.mjs'
 
 const before = process.memoryUsage().heapUsed
 const tables = Array.from({ length:100 }, (_, t) => ({
@@ -9,7 +9,7 @@ const tables = Array.from({ length:100 }, (_, t) => ({
   ])
 }))
 const start = performance.now()
-const { counts } = inspect(indexHistory(tables, ['id']), 'state')
+const { counts } = fromRows(tables, ['id'], 'state').view
 const ms = performance.now() - start
 assert.equal(counts.net, 2)
 assert.equal(counts.reverted, 98)
