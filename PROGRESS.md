@@ -1,4 +1,2 @@
-# 2026-12-20 · 调研启动
-本地 codex/project-167，基线 c76d32b。仅有初始 README 和管理文件，尚无产品测试。Windows 提供 Node 24.22.3、pnpm、Chrome 和 Edge。npm 和 .NET SDK 未发现，Python 别名不可用，目前无阻塞。沙箱内 .git 只读，本地 Git 写入用命令审批。
-
-下一步在 docs/research/ 收集中英文来源和反证，至少 10 个方向、3 项深入分析。
+# 2026-12-20 · 完成选题
+codex/project-167，前一提交 9cd4d64。12 个候选，5 个深研，选择 RowGlimpse，见 docs/DECISION.md。未写产品代码，无运行测试。已找到运行时自带 Python 和 Playwright，Node 24、Chrome、Edge 可用于验证。无环境阻塞。下一步验证首尾漏项算法、复合键歧义与百期数据性能，失败则重新评估。
