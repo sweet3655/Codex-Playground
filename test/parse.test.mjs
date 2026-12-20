@@ -69,11 +69,8 @@ test('field and column limits apply to decoded values including the header', () 
   rejects('🐦'.repeat(16001), 'limit', 1)
 })
 
-test('row budget excludes the header and cell budget includes it', () => {
-  const narrow = 'id\n' + '1\n'.repeat(150000)
-  assert.equal(parseTable('a', narrow).rows.length, 150000)
-  rejects(narrow + '2', 'limit', 150002)
-  const full = 'a,b,c,d\n' + ',,,\n'.repeat(124999)
-  assert.equal(parseTable('a', full).rows.length, 124999)
-  rejects(full + ',,,', 'limit', 125001)
+test('only the aggregate decoded header has an additional character budget', () => {
+  const header = ['a'.repeat(32000), 'b'.repeat(32000), 'c'.repeat(1536)].join(',')
+  assert.equal(parseTable('a', header).header.length, 3)
+  rejects(header + 'c', 'limit', 1)
 })
