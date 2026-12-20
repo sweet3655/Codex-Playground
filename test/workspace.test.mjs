@@ -1,0 +1,45 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFiles, openHistory, page, detail, ledger } from '../src/workspace.js'
+import { parseTable } from '../src/parse.js'
+
+const input = (...strings) => readFiles(strings.map((s, i) => new File([s], i + '.csv')))
+const base = { search:'', filter:'all', page:0 }
+
+test('schema intersections, value search and precise ledger across column moves', async () => {
+  const data = await input('id,x,v\n01,1,a\n02,1,', 'v\tid\n"=1+2"\t01\nb\t03', 'id,v\n01,a\n02,b')
+  assert.deepEqual(data.shared, ['id','v'])
+  const s = openHistory(data, ['id'], 'v')
+  assert.equal(page(s, {...base,search:'A'}).total,1)
+  const filtered = {...base,filter:'reverted'}
+  assert.equal(page(s,filtered).total,1)
+  assert.deepEqual(detail(s,1).values, [{value:'',record:3},null,{value:'b',record:3}])
+  const csv = parseTable('log',await ledger(s,filtered,'csv').text())
+  assert.equal(csv.rows.length,2)
+  assert.equal(csv.rows[0][10],'text: =1+2')
+  const { events } = JSON.parse(await ledger(s,base,'json').text())
+  assert.equal(events.length,6)
+  assert.equal(events[0].after,'=1+2')
+  assert.equal(events[2].after,null)
+  assert.equal(events[2].before,'')
+  assert.equal(events[2].from,1)
+  assert.equal(events[2].to,2)
+  assert.throws(()=>ledger(s,{...base,search:'does not exist'},'csv'),/noChanges/)
+})
+
+test('reject unsupported bytes, missing common headers, empty and excessive files', async () => {
+  await assert.rejects(input('x,y','y,z'),/empty/)
+  await assert.rejects(input('x,y\n1,2','y,z'),/schema/)
+  await assert.rejects(input('x,y',new Uint8Array([255])),/decode/)
+  await assert.rejects(readFiles([{size:16*2**20},{size:1}]),/size/)
+  await assert.rejects(input('id,x'),/size/)
+})
+
+test('exports all matching pages and preserves multiline source text', async () => {
+  const rows = Array.from({length:13}, (_,i)=> i + ',"x,\ny"').join('\n')
+  const s = openHistory(await input('id,v','id,v\n'+rows),['id'],'v')
+  assert.equal(page(s,{...base,page:1}).items.length,1)
+  const csv = parseTable('log',await ledger(s,base,'csv').text())
+  assert.equal(csv.rows.length,13)
+  assert.equal(csv.rows[12][10],'x,\ny')
+})
