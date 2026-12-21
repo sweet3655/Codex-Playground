@@ -22,13 +22,28 @@ node scripts/e2e.mjs
 
 With installed browsers pass `chrome` or `msedge` as the first argument. The tests require writable temporary browser profiles and download directories. Set APP_PATH to test an extracted HTML file, or CAPTURE=1 to regenerate screenshots from the synthetic demo. To exercise a longer session run `node scripts/soak.mjs chrome 180`. The final number controls seconds.
 
+## Capacity tests
+
+Run `node scripts/volume.mjs chrome daily` to import actual files, inspect both ends of the result grid and read the downloaded ledger back. For a standalone engine measurement run `node --expose-gc scripts/volume.mjs node daily`. Replace daily with the appropriate profile. Each run creates synthetic files in a new directory below .tmp and removes those files on exit. Allow extra disk space for downloads and browser scratch space.
+
+| Profile | Input | Checks |
+|---|---|---|
+| daily | 6 × 20,000 rows, ~25 MiB | Old batch byte cap and pagination |
+| many | 100 × 50,000, ~328 MiB | Five million observed rows and source positions |
+| dense | 2 × 500,000, ~43 MiB | Canceled JSON generation and 500,000 CSV events |
+| wide | 4 × 100,000, ~1.03 GiB | Long notes, cancellation, capacity error and recovery |
+
+The Node-only run measures a status comparison and samples process RSS. Browser runs additionally test downloads and field switches. `CAPTURE=1` on the wide browser profile refreshes the progress screenshot.
+
 ## Layout
 
 | Path | Responsibility |
 |---|---|
 | src/parse.js | Strict delimited text reader, bounds, logical record errors |
-| src/history.js | Sparse ID index, transitions and per-field history patterns |
-| src/workspace.js | Decode and limit input, filter, page, inspect and export |
+| src/storage.js | Projected key/value chains, source positions, index budget |
+| src/history.js | Transitions and per-field history patterns |
+| src/workspace.js | Preview, scan, filter, page and inspect |
+| src/export.js | Cancellable, byte-bounded CSV and JSON ledgers |
 | src/worker.js | One input per Worker, asynchronous message protocol |
 | src/app.js, import.js, labels.js, app.css | UI and local import lifecycle, bilingual strings |
 | scripts/build.mjs | Bundle into one offline HTML, hash inline scripts and styles |
@@ -38,8 +53,8 @@ The worker bundler expects named one-line imports and globally distinct declarat
 
 ## Packaging
 
-In PowerShell 7 run `./scripts/package.ps1`. It rebuilds the page and writes a ZIP and SHA256SUMS.txt under dist. Verify the hashes and run the browser suite on a fresh extraction. ZIP timestamps can vary. Do not commit dist, publish packages or change the license without the owner's authorization.
+In PowerShell 7 run `./scripts/package.ps1`. It rebuilds the page and writes a ZIP and SHA256SUMS.txt under dist. Verify the hashes and run the browser suite on a fresh extraction. ZIP entries use a fixed timestamp. Compression may vary by runtime version. Only the regular CSV files listed in the `samples` array in package.json go into the demo and ZIP. Update .gitignore for deliberate changes to that list. Do not commit dist, publish packages or change the license without the owner's authorization.
 
-The workflow in .github/workflows/check.yml runs tests, a benchmark, build, Chromium smoke checks and packaging. It has read-only repository permissions and no release step.
+The workflow in .github/workflows/check.yml runs tests, a benchmark, build, Chromium smoke checks, the daily capacity profile and packaging. It has read-only repository permissions and no release step.
 
 首版优先接受能复现的数据正确性、可读性和性能改进。变更须同步中英文文案。开发检查见上述命令，界面改动须实际渲染并跑端到端用例。许可尚未确定，当前仅限本地协作。

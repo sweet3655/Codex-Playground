@@ -1,4 +1,4 @@
-# RowGlimpse 0.1.0 · Quick start / 快速使用
+# RowGlimpse 0.2.0 · Quick start / 快速使用
 
 Local candidate. No public license has been granted. 本地候选包，尚未对外授权。
 
@@ -23,6 +23,16 @@ Refresh or close to clear the workspace. Remove the extracted files, archive and
 6. 点击记录查看文件名、逻辑记录号及完整原值。勾选“显示引号和转义字符”可辨别空格、空字符串与缺席（null）。导出覆盖筛选结果的所有页，仅列有变化的事件。JSON 保留精确值，CSV 为类似公式的值加文本前缀，表格软件仍可能转换编号。妥善保管导出。
 
 刷新或关闭清空工作区。卸载只需删除解压文件、压缩包和不再需要的导出。浏览器下载历史另行管理。
+
+## Larger batches / 大批次
+
+The first step previews headers and up to 16 records per file. Compare validates every row, including unselected columns. Keep the source files in place. Switching fields rereads them and clears the filter on success. Cancel with Esc or the Cancel button to return to your previous comparison. For more than 120 matching records, type a page number and press Enter.
+
+RowGlimpse scans 512 KiB at a time. Files can exceed 16 MiB. The 256 MiB index budget estimates the cost of retaining the selected IDs and values. To reduce it, choose a shorter stable ID, track a short status field instead of long notes, or use fewer snapshots. Splitting a timeline may hide changes spanning the split. For reports over 256 MiB, narrow the search or export one interval at a time.
+
+第一步读取表头，每份文件最多预览 16 条记录。点击“开始对比”后会检查所有行，包括未选列。请保留原文件。切换字段时会重新读取文件，成功后清除筛选。按 Esc 或点“取消”可以回到上次的结果。匹配超过 120 条时，可直接输入页码并回车跳转。
+
+每次读取 512 KiB，允许超过 16 MiB 的文件。256 MiB 索引预算估算的是保留标识和跟踪值的成本。如果快要超出，可选择更短且稳定的标识、改为跟踪简短的状态列，或减少快照数。拆分时间线可能漏掉跨批次的变化。单份导出超过 256 MiB 时，可缩小搜索范围或按期导出。
 
 ## Troubleshooting / 常见问题
 

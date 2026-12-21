@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 · 2026-12-21 · Local candidate
+
+- Stream 512 KiB chunks from local snapshots and retain only the selected key, field and positions. A 256 MiB index estimate replaces the previous batch byte, row and cell caps.
+- Show file progress and index usage separately. Re-read local files on field switches. Cancel an import or field switch without losing the last working result.
+- Add direct page selection for results over 120 records, reuse filtered indices, and build cancellable CSV and JSON downloads in blocks up to 256 MiB per report.
+- Add disk-backed capacity tests for wide files, long histories, high-cardinality keys and the previous 16 MiB threshold.
+- Include only listed example tables in the HTML and ZIP. Set fixed archive entry timestamps.
+- Limit the sum of column-name lengths to 65,536 UTF-16 units per header.
+
 ## 0.1.0 · 2026-12-20 · Local candidate
 
 - Reconstruct record histories from 2–120 CSV or TSV snapshots with exact composite keys.
