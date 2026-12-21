@@ -1,23 +1,24 @@
-# RowGlimpse · 2026-12-21 · 0.2.0 复验中
+# RowGlimpse 回迹 · 2026-12-21 · 0.2.0 本地候选版验收完成
 
-已恢复。项目内 .tmp/test-engines 已含 Winldd、Firefox 和 WebKit，无需重下。应用本身无需安装组件。
+分支 `codex/project-167`。本次记录前的有效提交为 `c896e39`，最后一次修改应用的提交为 `06ad178`。以 `git status -sb` 和 `git log -5` 为准。新会话先读 AGENTS.md、TODO.md。本地分发准备已完成。没有运行中的测试或下载，没有已知阻断正常使用的问题。
 
-分支 codex/project-167，最近有效提交 61b9002。先读 AGENTS.md、TODO.md，再用 git status -sb 和 git log -5 核对实际状态。禁止自行推送、发布、对外联系或决定许可。
+## 交付内容
 
-## 已完成
+- 2–120 份全量 CSV/TSV，精确单键或复合键，逐字段追踪回退、中途缺席、短暂出现及净变化。可用键盘或点击按期筛选、搜索、翻页、跳页、回查源记录并导出 CSV/JSON。界面中英双语，示例为合成工单。
+- 取消旧版 16 MiB 总量及行、格数限制。页面保留文件，通过独立 MessageChannel 按需移交不超过 512 KiB 的数据块。Worker 负责解码、检查全部字段、索引所选列、筛选和导出。切换字段重新读取原件，失败或取消保留旧结果。索引预算每次估算 256 MiB，浏览器实际内存另计。单份报告上限 256 MiB。
+- 桌面浏览器双击 dist/RowGlimpse.html 即用。dist/RowGlimpse-0.2.0.zip 包含 11 个文件，另有 dist/SHA256SUMS.txt。保留早期 0.1.0 包。dist 不进 Git，重建用 PowerShell 7 运行 `./scripts/package.ps1`，单独验证用 `./scripts/verify-package.ps1`。
+- HTML 79,283 字节，SHA-256 为 `079122fb659177602ce39cc8ca4669e7912e009277d08fcb52bab296264e01c7`。
+- ZIP 37,938 字节，SHA-256 为 `fb6d96d0693515d5b65bc7b1a02e329912f12582ae91558bbd34a491bf0743f1`。
 
-- 上版对 16 MiB、行和格数有硬限制，100 份 × 1700 行 × 6 列、7.03 MiB 就能碰到格数限制。改为按 512 KiB 解码，先选列、后扫描，只索引标识与跟踪字段。每次估算的索引预算 256 MiB，实际 RAM 消耗另计，单个导出最多 256 MiB。
-- 新增文件进度、预算仪表、跳页、取消、字段切换与错误恢复。构建时只打包列入样例清单的表。dist 内保留 0.1.0 ZIP，当前应用和包为 RowGlimpse.html 和 RowGlimpse-0.2.0.zip，另有 SHA256SUMS.txt。
-- node --test 37/37。Chrome 与 Edge 离线流程通过。磁盘测试已核查 100 份共 500 万行、1.03 GiB 宽表、50 万导出事件。Chrome 180 秒 389 轮，无页面错误。复现流程见 CONTRIBUTING.md、docs/QA.md。
+## 最近验证
 
-## 增量验收
+- Node 24.22.3 下 `node --test` 38/38，10 万行四列建索引与分析约 15.2 ms。清洁源码副本重新构建得到相同 HTML、ZIP 与校验文件。通过解压、哈希、移除和 6 类异常包检查。
+- Windows Chrome、Edge、Playwright Firefox 和 WebKit 在解压副本上通过端到端流程。覆盖 320–1440 像素、120 期导航、失去源文件、编码重试、真实导出与回读。WebKit 使用 HTTP(S) 拦截，其余浏览器使用离线模拟。未观察到远程请求。
+- Chrome 100 份 500 万行 4.42 秒。Edge 的 1.03 GiB 宽表跟踪状态用 7.99 秒，跟踪长备注触发保护，上一结果可用。另验证了 50 万个 CSV 事件。Chrome 解压版 180 秒 313 轮，Edge 键盘改动前 420 秒 726 轮。结束时各一个 Worker，无捕获的页面异常。计时与适用范围见 docs/QA.md。
+- 本机浏览器测试缓存位于 .tmp/test-engines，约 509 MiB，不随应用分发。需要复测时可用 `$env:PLAYWRIGHT_BROWSERS_PATH=(Join-Path (Get-Location) '.tmp/test-engines')`。若新环境缺少测试工具，参阅 CONTRIBUTING.md。
 
-- 改动前的完整 Edge 420 秒测试完成 832 轮，420.576 秒，中位 469.4 ms，P95 608.6 ms，结束时 1 Worker，页面异常 0。此前中断的 675 轮不计入。
-- 新版以 MessageChannel 按需传输文件块，修复 WebKit 本地读取失败及 ResizeObserver 循环。37/37 单测通过。Chrome、Edge、Playwright Firefox 153 与 WebKit 26.5 四套端到端套件通过，含 GB18030 重试和预览后损坏。WebKit 用 HTTP(S) 拦截验证，真实 Safari 和手机未验。界面截图已刷新。
-- 改传输后 Chrome many 比较 4409 ms，导出逐条核对 37500 事件。修复重绘后 WebKit daily 120000 行，比较 4069 ms，换列 1333 ms，导出核对 15000 事件。单机数字仅作参考。
-- 恢复后 Chrome wide 7489 ms、Edge dense 1343 ms 通过。区分了文件失效与解码失败，在 Chrome 和 Firefox 实际移除合成源文件验证，旧结果保留。38 项单测、四套浏览器回归通过。
-- 打包会自动验证两个校验值和包内 11 个文件。6 种损坏副本均被拒绝。工作流解析通过，解压后在本机 Chrome 复演端到端测试及 daily 成功，未运行远程 CI。dist 和 .tmp/extracted 为阶段副本。
+## 限制与下一步
 
-## 下一步
-
-设置 PLAYWRIGHT_BROWSERS_PATH 为仓库下 .tmp/test-engines 的绝对路径。复测新传输的大文件、取消、导出和短期稳定性。更新 docs/QA.md、docs/REPORT.md、双语指南、第三方清单及开发说明。重新打包并在新目录解压核对 11 个文件和四套浏览器，记录最终哈希、提交及已知限制。无须远程操作。
+1. Windows Playwright WebKit 在选列或比较阶段有时停顿数秒。对照运行 `node scripts/volume.mjs webkit daily` 与同一命令加 `--keyboard`，记录两段计时。下一步待有另一台机器时复核 Safari 与非 Windows 环境，并做实体移动设备、屏幕阅读器和整夜稳定性检查。本机无法据此验证其他环境。
+2. 不支持 xlsx、部分增量、模糊匹配和自动识别列改名。若启动 0.3，先用列改名、同名异义和列顺序变化的合成快照，验证显式映射能否避免错误匹配。真实使用频率仍缺少外部验证。
+3. 研究和决策在 docs/research/ 与 docs/DECISION.md，交付报告为 docs/REPORT.md，许可建议见 DECISIONS.md。尚未决定外部许可，未执行远程 CI。未经所有者明确授权，不推送、公开、联系外部用户、授予许可、打远程标签或发布 Release。
