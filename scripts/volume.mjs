@@ -1,12 +1,12 @@
 // End-to-end capacity tests against disk-backed files. The default fixture
 // exceeds the old 16 MiB ceiling. Larger profiles are opt-in.
-import { createReadStream } from 'node:fs'
+import { createReadStream, openAsBlob } from 'node:fs'
 import { mkdir, mkdtemp, open, stat, unlink, rmdir } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import assert from 'node:assert/strict'
-import { launch, url } from './browser.mjs'
 import { parseTable } from '../src/parse.js'
+import { readFiles, openHistory, page } from '../src/workspace.js'
 
 const profiles = {
   daily: [6, 20000, 180],
@@ -44,6 +44,30 @@ async function fixture(path, time) {
   } finally { await out.close() }
 }
 
+// Optional Node-only measurement, with disk-backed Blobs. Sample process RSS
+// at chunk boundaries; do not mistake the index estimate for observed RAM.
+async function measure(files) {
+  const inputs = []
+  for (const file of files) inputs.push(new File([await openAsBlob(file)],basename(file)))
+  global.gc?.()
+  const mib = n=>Math.round(n/1024**2*10)/10
+  const before = process.memoryUsage.rss()
+  let peak = before
+  const sample = ()=>{ peak = Math.max(peak,process.memoryUsage.rss()) }
+  const start = performance.now()
+  const data = await readFiles(inputs,'auto','utf-8',sample)
+  const session = await openHistory(data,['id'],'status',sample)
+  const result = page(session,{filter:'all',page:0,search:''})
+  sample()
+  assert.equal(result.total,ids)
+  assert.equal(result.counts.hidden,hidden)
+  assert.equal(result.counts.net,net)
+  assert.equal(result.rows,ids*periods)
+  console.log({comparisonMs:Math.round(performance.now()-start),
+    estimatedIndexMiB:mib(session.store.used),rssBeforeMiB:mib(before),
+    sampledPeakMiB:mib(peak),sampledDeltaMiB:mib(peak-before)})
+}
+
 const tmp = resolve('.tmp')
 await mkdir(tmp,{recursive:true})
 const dir = await mkdtemp(join(tmp,'rowglimpse-'))
@@ -60,6 +84,18 @@ try {
   }
   console.log({profile,bytes,files:periods,rows:periods*ids})
   assert.ok(bytes>16*1024**2)
+  if (channel==='node') await measure(files)
+  else await browserCheck()
+} finally {
+  await browser?.close()
+  for (const file of files) {
+    await unlink(file).catch(e=>{if(e.code!=='ENOENT') throw e})
+  }
+  await rmdir(dir)
+}
+
+async function browserCheck() {
+  const {launch,url} = await import('./browser.mjs')
   browser = await launch(channel)
   const p = await browser.newPage({offline:true,locale:'en-US',viewport:{width:1280,height:820}})
   p.on('pageerror',e=>errors.push(e.message))
@@ -181,10 +217,4 @@ try {
   assert.equal(await p.locator('#field option:checked').textContent(),'team')
   assert.deepEqual(errors,[])
   console.log({fieldSwitchMs:Math.round(performance.now()-switchStart),errors})
-} finally {
-  await browser?.close()
-  for (const file of files) {
-    await unlink(file).catch(e=>{if(e.code!=='ENOENT') throw e})
-  }
-  await rmdir(dir)
 }
