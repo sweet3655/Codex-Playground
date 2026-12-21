@@ -1,4 +1,4 @@
-# RowGlimpse 回迹 · 2026-12-21 · 0.2.0 本地候选版验收完成
+# RowGlimpse 回迹 · 2026-12-21 · 0.2.0 · MIT
 
 分支 `codex/project-167`。本次记录前的有效提交为 `c896e39`，最后一次修改应用的提交为 `06ad178`。以 `git status -sb` 和 `git log -5` 为准。新会话先读 AGENTS.md、TODO.md。本地分发准备已完成。没有运行中的测试或下载，没有已知阻断正常使用的问题。
 
@@ -6,9 +6,9 @@
 
 - 2–120 份全量 CSV/TSV，精确单键或复合键，逐字段追踪回退、中途缺席、短暂出现及净变化。可用键盘或点击按期筛选、搜索、翻页、跳页、回查源记录并导出 CSV/JSON。界面中英双语，示例为合成工单。
 - 取消旧版 16 MiB 总量及行、格数限制。页面保留文件，通过独立 MessageChannel 按需移交不超过 512 KiB 的数据块。Worker 负责解码、检查全部字段、索引所选列、筛选和导出。切换字段重新读取原件，失败或取消保留旧结果。索引预算每次估算 256 MiB，浏览器实际内存另计。单份报告上限 256 MiB。
-- 桌面浏览器双击 dist/RowGlimpse.html 即用。dist/RowGlimpse-0.2.0.zip 包含 11 个文件，另有 dist/SHA256SUMS.txt。保留早期 0.1.0 包。dist 不进 Git，重建用 PowerShell 7 运行 `./scripts/package.ps1`，单独验证用 `./scripts/verify-package.ps1`。
-- HTML 79,283 字节，SHA-256 为 `079122fb659177602ce39cc8ca4669e7912e009277d08fcb52bab296264e01c7`。
-- ZIP 37,938 字节，SHA-256 为 `fb6d96d0693515d5b65bc7b1a02e329912f12582ae91558bbd34a491bf0743f1`。
+- 桌面浏览器双击 dist/RowGlimpse.html 即用。dist/RowGlimpse-0.2.0.zip 包含 12 个文件，另有 dist/SHA256SUMS.txt。保留早期 0.1.0 包。dist 不进 Git，重建用 PowerShell 7 运行 `./scripts/package.ps1`，单独验证用 `./scripts/verify-package.ps1`。
+- HTML 80,372 字节，SHA-256 为 `fafe34238d751c6453e82d327a9e954cc8d0583b13fa676ade0d0567c4c42fa6`。
+- ZIP 39,920 字节，SHA-256 为 `d1a3a88dfa829c3f222c4adfa331169217ab0f278d34c61ad9a59befbb9bbc91`。
 
 ## 最近验证
 
@@ -21,4 +21,4 @@
 
 1. Windows Playwright WebKit 在选列或比较阶段有时停顿数秒。对照运行 `node scripts/volume.mjs webkit daily` 与同一命令加 `--keyboard`，记录两段计时。下一步待有另一台机器时复核 Safari 与非 Windows 环境，并做实体移动设备、屏幕阅读器和整夜稳定性检查。本机无法据此验证其他环境。
 2. 不支持 xlsx、部分增量、模糊匹配和自动识别列改名。若启动 0.3，先用列改名、同名异义和列顺序变化的合成快照，验证显式映射能否避免错误匹配。真实使用频率仍缺少外部验证。
-3. 研究和决策在 docs/research/ 与 docs/DECISION.md，交付报告为 docs/REPORT.md，许可建议见 DECISIONS.md。尚未决定外部许可，未执行远程 CI。未经所有者明确授权，不推送、公开、联系外部用户、授予许可、打远程标签或发布 Release。
+3. 研究和决策在 docs/research/ 与 docs/DECISION.md，交付报告为 docs/REPORT.md。所有者已选择 MIT 并授权本次公开与 v0.2.0 发布。HTML 和 ZIP 均包含许可全文。仓库可见性已确认是 public。发布时核对 main 的 CI 状态、标签与附件校验值，已有同名版本不可覆盖。今后联系外部用户、推送或发布新版本均需另行授权。
