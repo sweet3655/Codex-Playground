@@ -44,6 +44,7 @@ try {
         "$hash  $(Split-Path -Leaf $file)"
     }
     $hashes | Set-Content -LiteralPath 'dist/SHA256SUMS.txt' -Encoding ascii
+    & (Join-Path $PSScriptRoot 'verify-package.ps1')
     $hashes
 } finally {
     Pop-Location

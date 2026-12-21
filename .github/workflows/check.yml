@@ -16,10 +16,25 @@ jobs:
           package-manager-cache: false
       - run: node --test
       - run: node scripts/bench.mjs
-      - run: node scripts/build.mjs
+      - name: Build, verify and extract the local package
+        shell: pwsh
+        run: |
+          ./scripts/package.ps1
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          Expand-Archive -LiteralPath "dist/RowGlimpse-$version.zip" -DestinationPath ".tmp/extracted"
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/e2e.mjs
-      - run: node scripts/volume.mjs
-      - shell: pwsh
-        run: ./scripts/package.ps1
+      - name: Check the extracted HTML
+        env:
+          APP_PATH: .tmp/extracted/RowGlimpse.html
+        run: |
+          node scripts/e2e.mjs
+          node scripts/volume.mjs
+      - name: Check additional browser engines on manual runs
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          APP_PATH: .tmp/extracted/RowGlimpse.html
+        run: |
+          npx playwright install --with-deps firefox webkit
+          node scripts/e2e.mjs firefox
+          node scripts/e2e.mjs webkit
