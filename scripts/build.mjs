@@ -5,6 +5,10 @@ import { join } from 'node:path'
 
 const root = fileURLToPath(new URL('../',import.meta.url))
 const read = async path => (await readFile(join(root,path),'utf8')).replaceAll('\r\n','\n')
+// Preserve the license notice even for the single-file download.
+const license = (await read('LICENSE')).trim()
+if (!license.startsWith('MIT License\n') || license.includes('--') || license.includes('<'))
+  throw Error('Invalid license notice')
 // A developer may have put a private test table alongside the sample data.
 // Embed only the explicitly listed, regular files that form the public demo.
 const {samples} = JSON.parse(await read('package.json'))
@@ -44,7 +48,11 @@ const html = `<!doctype html>
 <dialog aria-labelledby="modalTitle"></dialog>
 <div id="notice" role="status" aria-live="polite"></div>
 <script>${js}</script>
-</body></html>\n`
+</body></html>
+<!--
+${license}
+-->
+`
 const bytes = Buffer.byteLength(html)
 if (bytes > 250 * 1024) throw Error('Over size budget')
 await mkdir(join(root,'dist'),{recursive:true})

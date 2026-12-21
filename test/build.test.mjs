@@ -9,7 +9,7 @@ test('standalone builds ignore extra local examples and reject a path outside th
   await mkdir(tmp,{recursive:true})
   const root = await mkdtemp(join(tmp,'distribution-'))
   const metadata = {samples:['first.csv','last.csv']}
-  const files = ['scripts/build.mjs',
+  const files = ['LICENSE','scripts/build.mjs',
     ...['history.js','parse.js','storage.js','workspace.js','export.js','worker.js',
       'labels.js','app.js','import.js','app.css'].map(name=>'src/'+name)]
   const extra = 'examples/unlisted.csv'
@@ -23,12 +23,17 @@ test('standalone builds ignore extra local examples and reject a path outside th
     for (const name of metadata.samples) await writeFile(join(root,'examples',name),'id,status\n1,open')
     build()
     const reference = await readFile(join(root,out))
+    assert.ok(reference.subarray(0,1024).includes('<meta charset="utf-8">'))
+    const license = (await readFile('LICENSE','utf8')).replaceAll('\r\n','\n').trim()
+    assert.ok(reference.toString().includes('<!--\n'+license+'\n-->'))
     await writeFile(join(root,extra),'id,name\n1,synthetic-exclusion-canary')
     build()
     assert.deepEqual(await readFile(join(root,out)),reference)
     metadata.samples.push('../outside.csv')
     await writeFile(join(root,'package.json'),JSON.stringify(metadata))
     assert.throws(build,e=>e.stderr.toString().includes('Invalid example file'))
+    await writeFile(join(root,'LICENSE'),'MIT License\n-->')
+    assert.throws(build,e=>e.stderr.toString().includes('Invalid license notice'))
   } finally {
     // Only the files created in this fresh, uniquely named test directory.
     const generated = ['package.json','examples/first.csv','examples/last.csv',extra,out]

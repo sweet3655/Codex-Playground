@@ -34,6 +34,6 @@
 
 CSV 供人查看。每格加引号并转义双引号，可能触发表格公式的内容加 text 前缀。JSON 供程序交换，files 为有序源文件名，keys 对应 id 数组，field 是本次跟踪字段。events 按标识初见顺序分组、组内按时间升序。from 和 to 为从 1 开始的快照序号，fromRecord 和 toRecord 是逻辑记录号，缺席一端为 null。flags 描述整段历史，按期筛选仅限制事件范围。
 
-## 许可建议
+## 2026-12-21 · 采用 MIT 许可证
 
-建议所有者选择 [MIT](https://opensource.org/license/mit)。首版运行时没有嵌入第三方库，核心和界面可独立复用，简短的声明保留条件便于内部采用。权衡是派生修改不必回馈，也未写入专门的专利授权条款。若更重视明确专利条款，可另评估 Apache-2.0。参阅 [无许可证时的使用边界](https://choosealicense.com/no-permission/)。当前未添加 LICENSE 或开放授权，决定后需补版权主体、许可全文、包内声明及 README，再单独决定公开与否。
+所有者选择 [MIT](https://opensource.org/license/mit)。运行时没有嵌入第三方库，核心和界面可独立复用，简短的声明保留条件便于内部采用。权衡是派生修改不必回馈，也未写入专门的专利授权条款。版权声明使用 RowGlimpse contributors。构建时把[许可全文](LICENSE)放在 HTML 末尾的注释中，保留文件开头的字符集声明。ZIP 另含 LICENSE，打包脚本核验其内容。

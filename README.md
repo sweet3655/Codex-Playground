@@ -4,11 +4,13 @@
 
 **Find changes that disappear from a two-file diff.** Drop a week of CSV exports into one offline HTML file. Pick an ID and a field. See when a ticket reopened, a product disappeared from the catalog, or a record appeared for just a day.
 
+**[Download RowGlimpse 0.2.0 with examples](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [Single HTML](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse.html) · [Checksums](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/SHA256SUMS.txt)
+
 ![Seven snapshots of a synthetic support queue. TK-1042 reopened on June 3 and was resolved again on June 4.](docs/images/overview.png)
 
 ## Try it in 25 seconds
 
-Open **RowGlimpse.html** from the extracted candidate package in desktop Chrome, Edge or Firefox. With a source checkout, run `node scripts/build.mjs` using Node 22+ and open `dist/RowGlimpse.html`. No install step or local server.
+Extract the ZIP and open **RowGlimpse.html** in desktop Chrome, Edge or Firefox. With a source checkout, run `node scripts/build.mjs` using Node 22+ and open `dist/RowGlimpse.html`. No install step or local server.
 
 1. Click **Review records**. Six of the 24 sample tickets have changes you'd miss by checking the endpoints.
 2. Select **TK-1042**. It was resolved in both the first and last export. The June 3 file says **Open**.
@@ -47,4 +49,4 @@ In an offline desktop test, the app compared **100 exports with 5 million rows**
 
 [Contributing and tests](CONTRIBUTING.md) · [Research](docs/DECISION.md) · [Engineering decisions](DECISIONS.md) · [Roadmap](ROADMAP.md) · [Third-party tools](THIRD_PARTY.md)
 
-Local 0.2.0 candidate. The owner has not selected a license or authorized public distribution. No hosted release is available.
+Released under the [MIT License](LICENSE).

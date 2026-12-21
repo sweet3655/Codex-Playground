@@ -12,6 +12,7 @@ try {
     $html = 'dist/RowGlimpse.html'
     $include = [ordered]@{
         'RowGlimpse.html' = $html
+        'LICENSE' = 'LICENSE'
         'START.md' = 'docs/START.md'
         'RELEASE.md' = 'docs/RELEASE.md'
         'THIRD_PARTY.md' = 'THIRD_PARTY.md'

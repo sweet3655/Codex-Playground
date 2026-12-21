@@ -22,6 +22,7 @@ foreach ($file in @($archive, $html)) {
 # Build the expected set from source, independently of the ZIP writer.
 $expected = @{
     $html = Join-Path $root "dist/$html"
+    'LICENSE' = Join-Path $root 'LICENSE'
     'START.md' = Join-Path $root 'docs/START.md'
     'RELEASE.md' = Join-Path $root 'docs/RELEASE.md'
     'THIRD_PARTY.md' = Join-Path $root 'THIRD_PARTY.md'

@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0 · 2026-12-21 · Local candidate
+## [0.2.0](https://github.com/sweet3655/Codex-Playground/releases/tag/v0.2.0) · 2026-12-21
+
+- First public version. Include the MIT License in both the standalone HTML and the ZIP.
 
 - Stream 512 KiB chunks from local snapshots and retain only the selected key, field and positions. A 256 MiB index estimate replaces the previous batch byte, row and cell caps.
 - Show file progress and index usage separately. Re-read local files on field switches. Cancel an import or field switch without losing the last working result.
@@ -21,4 +23,4 @@
 - Deliver one offline HTML with English and Chinese UI, synthetic examples and a ZIP build.
 - Reject ambiguous keys and invalid rows. Preserve exact timeline boundaries when display strings are shortened.
 
-No remote tag, release or public license has been created.
+0.1.0 was a local prototype.

@@ -1,6 +1,6 @@
 # RowGlimpse 0.2.0 · Quick start / 快速使用
 
-Local candidate. No public license has been granted. 本地候选包，尚未对外授权。
+The ZIP includes the MIT license, a standalone HTML app and seven synthetic snapshots. 压缩包内含 MIT 许可证、独立 HTML 应用和七份合成快照。
 
 ## English
 

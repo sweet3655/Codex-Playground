@@ -1,4 +1,10 @@
-# RowGlimpse 0.2.0 · Local release candidate / 本地候选版
+# RowGlimpse 0.2.0 · 回迹
+
+**[Download ZIP with examples / 下载带示例的完整包](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [HTML](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse.html) · [SHA-256](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/SHA256SUMS.txt)
+
+Extract the ZIP and open **RowGlimpse.html** in desktop Chrome, Edge or Firefox. Everything runs locally. No account or installation needed.
+
+解压后用桌面 Chrome、Edge 或 Firefox 打开 **RowGlimpse.html**。点“查看漏项”，打开 TK-1042，看看这张首尾都是已解决的工单，在哪天重新打开过。所有数据都在本地处理，无需安装或注册。
 
 **A ticket reopened and closed again. The first and last exports agree.** Open RowGlimpse.html, select Review records, and inspect TK-1042. The included example contains 24 ticket IDs, 15 with activity and 6 with hidden changes. Select a bar to isolate one interval.
 
@@ -25,4 +31,6 @@ Tested locally on Windows with desktop Chrome and Edge, plus Playwright builds o
 
 已在 Windows 的 Chrome 和 Edge，以及 Playwright 版 Firefox 和 WebKit 上验证。WebKit 测试通过自动化工具拦截 HTTP(S)。尚未实测 Safari、macOS、Linux 或实体手机。长时间线中，可聚焦图表后按左右键、Home 或 End 移动，按回车查看当期变化。
 
-Local candidate only. No public release or license grant. 本地候选版，未发布，许可待所有者决定。
+In the Windows WebKit test build we saw occasional delays of up to about 20 seconds during import. Windows 的 WebKit 测试版导入时偶有延迟，实测最长约 20 秒。
+
+MIT License · Copyright (c) 2026 RowGlimpse contributors. The notice is included in the HTML and ZIP. 应用及压缩包均附 MIT 许可全文。

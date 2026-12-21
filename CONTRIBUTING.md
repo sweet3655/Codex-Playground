@@ -63,4 +63,6 @@ The package script calls `./scripts/verify-package.ps1`. Run this check again fr
 
 The workflow in .github/workflows/check.yml runs tests, a benchmark and package verification. It extracts the ZIP before running Chromium workflows and the daily capacity profile. Manual workflow runs add Firefox and WebKit. Repository permissions are read-only. There is no release step.
 
-首版优先接受能复现的数据正确性、可读性和性能改进。变更须同步中英文文案。开发检查见上述命令，界面改动须实际渲染并跑端到端用例。许可尚未确定，当前仅限本地协作。
+RowGlimpse uses the [MIT License](LICENSE). Always preserve the notice in the HTML and the ZIP.
+
+优先接受能复现的数据正确性、可读性和性能改进。变更须同步中英文文案。开发检查见上述命令，界面改动须实际渲染并跑端到端用例。HTML 和压缩包需保留 MIT 许可全文。

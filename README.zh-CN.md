@@ -4,11 +4,13 @@
 
 **周一和周日都显示“已解决”，这张工单其实在周三重新打开过。** 把每天导出的 CSV 放在一起，回迹会标出只比较首尾两份文件容易漏掉的变化。适合按期核对工单、商品目录和成员名单。
 
+**[下载回迹 0.2.0 完整包，含示例](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [仅下载 HTML](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse.html) · [校验值](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/SHA256SUMS.txt)
+
 ![离线工单示例，七份快照里有六条记录存在首尾漏项](docs/images/overview-zh.png)
 
 ## 25 秒试用
 
-解压候选包，用桌面 Chrome、Edge 或 Firefox 打开 **RowGlimpse.html**。只有源码时用 Node 22 以上版本运行 `node scripts/build.mjs`，再打开 `dist/RowGlimpse.html`。无需安装依赖或启动服务。
+解压后，用桌面 Chrome、Edge 或 Firefox 打开 **RowGlimpse.html**。只有源码时用 Node 22 或以上版本运行 `node scripts/build.mjs`，再打开 `dist/RowGlimpse.html`。无需安装依赖或启动服务。
 
 1. 点击 **查看漏项**。示例的 24 条记录中，6 条有首尾对比看不到的变化。
 2. 点 **TK-1042**。它在 6 月 3 日一度变成 Open，点开可查文件和记录号。
@@ -45,4 +47,4 @@
 
 [开发与贡献](CONTRIBUTING.md) · [选题调研](docs/DECISION.md) · [工程决策](DECISIONS.md) · [后续规划](ROADMAP.md) · [依赖清单](THIRD_PARTY.md)
 
-当前为本地 0.2.0 候选版，许可待所有者决定，尚未公开发布。
+本项目采用 [MIT 许可证](LICENSE)。
