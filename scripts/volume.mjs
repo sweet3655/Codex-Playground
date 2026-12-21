@@ -14,8 +14,9 @@ const profiles = {
   dense: [2, 500000, 6],
   wide: [4, 100000, 2720]
 }
-const [channel, profile='daily'] = process.argv.slice(2)
+const [channel, profile='daily', trigger] = process.argv.slice(2)
 if (!Object.hasOwn(profiles,profile)) throw Error('Use daily, many, dense or wide')
+if (trigger !== undefined && trigger !== '--keyboard') throw Error('Optional preview switch: --keyboard')
 const [periods, ids, padding] = profiles[profile]
 const key = i => 'R'+String(i).padStart(7,'0')
 const hidden = periods > 2 ? ids/4 : 0
@@ -115,9 +116,11 @@ async function browserCheck() {
     const select = performance.now()
     await p.setInputFiles('#picker',files)
     const preview = performance.now()
-    await act('load')
+    if (trigger==='--keyboard') await p.locator('[data-act="load"]').press('Enter')
+    else await act('load')
     await p.waitForSelector('#track')
-    return {setInputFilesMs:Math.round(preview-select),
+    return {previewTrigger:trigger==='--keyboard'?'Enter':'click',
+      setInputFilesMs:Math.round(preview-select),
       headerPreviewMs:Math.round(performance.now()-preview)}
   }
   if (profile==='wide') {
