@@ -20,5 +20,6 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/e2e.mjs
+      - run: node scripts/volume.mjs
       - shell: pwsh
         run: ./scripts/package.ps1
