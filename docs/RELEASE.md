@@ -19,4 +19,10 @@ One Windows desktop test compared 100 snapshots with 5 million rows in about fou
 - Exact keys and values only. Stable identity is required. One field plus row presence per view. Hidden changes require at least three files. No xlsx, partial feeds or estimates between snapshots.
 - 标识与值按字符串精确比较。需至少三份快照才能发现中途变化。暂不支持 xlsx、增量流水或推断快照间的事件。
 
-Tested locally on Windows desktop Chrome and Edge. Other engines and mobile hardware remain unverified. No public release or license grant. 已在 Windows 桌面版 Chrome 和 Edge 本地验证，未发布，许可待所有者决定。
+## Compatibility / 兼容性
+
+Tested locally on Windows with desktop Chrome and Edge, plus Playwright builds of Firefox and WebKit. The WebKit checks blocked HTTP(S) at the browser automation layer. Safari, macOS, Linux and physical mobile devices remain unverified. For long timelines, focus the chart and use the arrow keys or Home and End. Press Enter to see the selected interval.
+
+已在 Windows 的 Chrome 和 Edge，以及 Playwright 版 Firefox 和 WebKit 上验证。WebKit 测试通过自动化工具拦截 HTTP(S)。尚未实测 Safari、macOS、Linux 或实体手机。长时间线中，可聚焦图表后按左右键、Home 或 End 移动，按回车查看当期变化。
+
+Local candidate only. No public release or license grant. 本地候选版，未发布，许可待所有者决定。

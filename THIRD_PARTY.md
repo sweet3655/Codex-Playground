@@ -10,5 +10,8 @@ The HTML ships only project code, inline project icons and synthetic records. No
 | GitHub Actions checkout and setup-node | CI only | [checkout MIT](https://github.com/actions/checkout), [setup-node MIT](https://github.com/actions/setup-node) |
 | Chrome and Edge | Local tests, supplied by host | [Chrome terms](https://www.google.com/chrome/terms/), [Edge terms](https://www.microsoft.com/en-us/edge/terms) |
 | Chromium | Optional Playwright test browser | [Chromium credits and licensing](https://www.chromium.org/chromium-projects/) |
+| Playwright Firefox | Optional test build | [Mozilla licensing and trademark policy](https://www.mozilla.org/en-US/foundation/licensing/), [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/), component notices in the test build |
+| Playwright WebKit | Optional engine test build | [WebKit LGPL and BSD notices](https://webkit.org/licensing-webkit/) and bundled component licenses |
+| Playwright Windows test helpers | Local dependency checking and optional media tools from the browser installer | [Winldd source](https://github.com/microsoft/playwright/tree/main/browser_patches/winldd), [Playwright license](https://github.com/microsoft/playwright/blob/main/LICENSE), [FFmpeg licensing](https://ffmpeg.org/legal.html). The local FFmpeg tool includes COPYING.LGPLv2.1. |
 
 No external license is selected for RowGlimpse. No public grant is made in this build. 外部工具不随包分发，项目本身的许可尚待所有者决定。

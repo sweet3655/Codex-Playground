@@ -8,11 +8,13 @@
 
 ## 25 秒试用
 
-解压候选包，双击 **RowGlimpse.html**，使用桌面 Chrome 或 Edge。只有源码时用 Node 22 以上版本运行 `node scripts/build.mjs`，再打开 `dist/RowGlimpse.html`。无需安装依赖或启动服务。
+解压候选包，用桌面 Chrome、Edge 或 Firefox 打开 **RowGlimpse.html**。只有源码时用 Node 22 以上版本运行 `node scripts/build.mjs`，再打开 `dist/RowGlimpse.html`。无需安装依赖或启动服务。
 
 1. 点击 **查看漏项**。示例的 24 条记录中，6 条有首尾对比看不到的变化。
 2. 点 **TK-1042**。它在 6 月 3 日一度变成 Open，点开可查文件和记录号。
 3. 关闭详情，点击 **Jun 04** 的柱形，选 **导出 → JSON**，得到从前一天到当天的 8 条变化。
+
+如果有上百份日报，按 Tab 聚焦图表后按 **End，再按回车**，即可查看最近两期的变化。用左右键可移到相邻日期。
 
 [查看详情截图](docs/images/record.png) · [窄屏截图](docs/images/mobile.png) · [七份合成数据](examples/)
 

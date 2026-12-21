@@ -4,7 +4,7 @@ Local candidate. No public license has been granted. 本地候选包，尚未对
 
 ## English
 
-1. Extract the ZIP. Double-click RowGlimpse.html in a recent desktop Chrome or Edge browser. No install, login or server. The sample is synthetic.
+1. Extract the ZIP. Open RowGlimpse.html in a recent desktop Chrome, Edge or Firefox browser. No install, login or server. The sample is synthetic.
 2. Select **Review records**, then TK-1042. It started and ended resolved, but reopened on June 3. Try clicking the June 4 bar to see eight transitions into that snapshot.
 3. Select **Import files** or drop full table snapshots onto the page. Use all seven CSVs in examples to reproduce the sample. Check oldest to newest order. The default sort uses filenames and numeric chunks, not file dates. Adding more files sorts again.
 4. Select **Choose columns**. Check a stable unique column or a combination, such as store + SKU. Pick a separate field to track. For the sample use Ticket ID and Status. Compare. The line under the heading reopens the setup. Changing Track resets filters.
@@ -17,7 +17,7 @@ Refresh or close to clear the workspace. Remove the extracted files, archive and
 
 ## 中文
 
-1. 解压后用新版桌面 Chrome 或 Edge 打开 RowGlimpse.html。无需安装、登录或联网。右上角切换中文。初始工单均为合成示例。
+1. 解压后用新版桌面 Chrome、Edge 或 Firefox 打开 RowGlimpse.html。无需安装、登录或联网。需要时可在右上角切换中文。初始工单均为合成示例。
 2. 点“查看漏项”，再点 TK-1042。它首尾都是已解决，6 月 3 日却曾重新打开。点 6 月 4 日的柱形可看前一天到这一天的 8 次变化。
 3. 点“导入文件”或直接拖入多份同表全量快照。可选中 examples 中全部七份 CSV 复现实例。核对从旧到新的顺序。默认按文件名和其中数字排序，追加文件会重新排序，必要时用上下箭头调整。
 4. 点“选择列”，勾选稳定的唯一列或组合多列（例如门店和货号），再选另一个跟踪字段。示例用 Ticket ID 匹配，跟踪 Status。点“开始对比”。主标题下方的摘要可重新配置。切换跟踪字段会重置筛选。

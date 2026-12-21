@@ -8,11 +8,13 @@
 
 ## Try it in 25 seconds
 
-Open **RowGlimpse.html** from the extracted candidate package in desktop Chrome or Edge. With a source checkout, run `node scripts/build.mjs` using Node 22+ and open `dist/RowGlimpse.html`. No install step or local server.
+Open **RowGlimpse.html** from the extracted candidate package in desktop Chrome, Edge or Firefox. With a source checkout, run `node scripts/build.mjs` using Node 22+ and open `dist/RowGlimpse.html`. No install step or local server.
 
 1. Click **Review records**. Six of the 24 sample tickets have changes you'd miss by checking the endpoints.
 2. Select **TK-1042**. It was resolved in both the first and last export. The June 3 file says **Open**.
 3. Close the detail view and click the **Jun 04** bar. **Export → JSON** gives the eight transitions into that snapshot.
+
+For a hundred daily exports, focus the chart and press **End → Enter** to inspect the latest interval. Use the arrow keys to check a nearby date.
 
 [See the source records](docs/images/record.png) · [Try the seven synthetic files](examples/)
 
