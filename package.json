@@ -1,12 +1,17 @@
 {
   "name": "rowglimpse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "samples": [
+    "Jun 01.csv", "Jun 02.csv", "Jun 03.csv", "Jun 04.csv",
+    "Jun 05.csv", "Jun 06.csv", "Jun 07.csv"
+  ],
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/build.mjs",
     "e2e": "node scripts/e2e.mjs",
+    "volume": "node scripts/volume.mjs",
     "test": "node --test",
     "bench": "node scripts/bench.mjs"
   }

@@ -1,12 +1,20 @@
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
 const root = fileURLToPath(new URL('../',import.meta.url))
 const read = async path => (await readFile(join(root,path),'utf8')).replaceAll('\r\n','\n')
-const example = await Promise.all((await readdir(join(root,'examples'))).sort()
-  .map(async name => [name, await read('examples/'+name)]))
+// A developer may have put a private test table alongside the sample data.
+// Embed only the explicitly listed, regular files that form the public demo.
+const {samples} = JSON.parse(await read('package.json'))
+if (!Array.isArray(samples) || samples.length<2 || new Set(samples).size!==samples.length ||
+    !(await lstat(join(root,'examples'))).isDirectory()) throw Error('Invalid example manifest')
+const example = await Promise.all(samples.map(async name => {
+  if (typeof name!=='string' || !/^[\w -]+\.csv$/.test(name) ||
+      !(await lstat(join(root,'examples',name))).isFile()) throw Error('Invalid example file')
+  return [name, await read('examples/'+name)]
+}))
 
 // The standalone build accepts only the project's flat, named ESM declarations.
 // Imported symbols use the same names in the concatenated worker scope.

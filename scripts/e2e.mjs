@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile, mkdir, readdir } from 'node:fs/promises'
+import { readFile, mkdir } from 'node:fs/promises'
 import { launch,url } from './browser.mjs'
 import { parseTable } from '../src/parse.js'
 import { performance } from 'node:perf_hooks'
@@ -151,7 +151,8 @@ try {
   assert.deepEqual(errors,[])
   await p.reload()
   await see('h1','Ticket history')
-  await enter((await readdir('examples')).map(name=>'examples/'+name))
+  const {samples} = JSON.parse(await readFile('package.json','utf8'))
+  await enter(samples.map(name=>'examples/'+name))
   await act('index')
   await see('h1','Snapshot history')
   await see('.finding strong','6')

@@ -8,3 +8,5 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+examples/*
+!examples/Jun 0[1-7].csv
