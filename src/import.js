@@ -52,6 +52,7 @@ function chooseFiles() {
     <div class="sources">${list}</div>`:''}
     <div class="choices"><label>${t('separator')}<select id="delimiter">${options(seps,seps[separators.indexOf(delimiter)])}</select></label>
     <label>${t('encoding')}<select id="encoding">${options(encodings,encoding)}</select></label></div>
+    ${capacityDetails(t('capacityTitle'))}
     <p>${t('localNote')}</p><div class="end"><button class="primary" data-act="load" ${files.length<2?'disabled':''}>${t('configure')}${icon('arrow')}</button></div>`)
   $('#picker').onchange = e => addFiles(e.target.files)
   $('#delimiter').onchange = e => stage.delimiter = separators[e.target.selectedIndex]

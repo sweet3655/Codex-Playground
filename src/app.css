@@ -149,6 +149,14 @@ code{font:13px/1.55 Consolas,monospace;white-space:pre-wrap;min-width:0;unicode-
 .progressGoal b{color:var(--purple)}
 progress{width:100%;height:14px;margin:12px 0 0;accent-color:var(--purple)}
 #progressInfo{font-size:13px;font-variant-numeric:tabular-nums}
+#usage{padding:14px 16px;background:#f5f6fc;border-radius:10px;font-size:13px}
+#usage .progressGoal b{color:#236755}
+#usage meter{display:block;width:100%;height:14px;margin:6px auto}
+#usage small,.capacity{color:var(--muted);font-size:12px}
+.capacity{margin-top:16px}
+.capacity summary{cursor:pointer;font-weight:550;font-size:13px}
+dialog .capacity summary{color:var(--purple)}
+.capacity p{font-size:13px;margin:8px 0 0;max-width:780px}
 .source .mini{min-height:29px;width:29px}
 .source:nth-child(odd){background:#f8f9fc}
 .choices{margin:16px 0;gap:14px}

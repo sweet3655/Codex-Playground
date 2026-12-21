@@ -83,6 +83,7 @@ try {
     await choose()
     await act('index')
     await waitFor('#progressInfo','rows read')
+    await p.locator('#usage meter').waitFor()
     if (process.env.CAPTURE) {
       await p.waitForFunction(()=>document.querySelector('progress')?.value >= 0.36)
       await p.screenshot({path:'docs/images/reading.png'})
@@ -101,6 +102,7 @@ try {
   await checkCount('hidden',hidden)
   await checkCount('net',net)
   await checkCount('stable',ids-hidden-net)
+  await waitFor('main .capacity summary',number(periods*ids)+' rows read')
   console.log({browser:browser.version(),previewMs:Math.round(compare-start),
     compareMs:Math.round(end-compare),hidden,net})
   const jump = p.locator('.jump input')

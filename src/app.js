@@ -2,6 +2,7 @@ const $ = selector => document.querySelector(selector)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const number = n => n.toLocaleString('en-US')
+const percent = n => n>0 && n<0.01 ? '<1%' : Math.floor(n*100)+'%'
 const modal = $('dialog')
 const initial = () => ({ filter:'all', search:'', page:0 })
 let current, stage, refreshTimer, noticeTimer, exportRun
@@ -82,6 +83,11 @@ modal.oncancel = e => { e.preventDefault(); dismiss() }
 function beginProgress(phase) {
   popup(t(phase),`<div class="progressGoal"><span id="progressName"></span><b id="progressPercent"></b></div>
     <progress aria-labelledby="modalTitle" max="1"></progress><p id="progressInfo" role="status"></p>
+    <div hidden id="usage">
+      <div class="progressGoal"><span>${t('allowance')}</span><b id="indexPercent"></b></div>
+      <meter min="0" max="1" value="0" high="0.8" optimum="0.1" aria-label="${t('allowance')}"></meter>
+      <small>${t('budgetNote')}</small>
+    </div>
     <div class="end">${button('close',t('stop'))}</div>`)
 }
 function showProgress({phase,done,total,time,rows,fraction,events}) {
@@ -89,12 +95,22 @@ function showProgress({phase,done,total,time,rows,fraction,events}) {
   const pct = Math.min(1,done/Math.max(1,total))
   $('#modalTitle').textContent = t(phase)
   $('dialog progress').value = pct
-  $('#progressPercent').textContent = Math.floor(100*pct)+'%'
-  $('#progressName').textContent = phase==='reading' ? stage.files[time].name :
+  $('#progressPercent').textContent = percent(pct)
+  $('#progressName').textContent = phase==='reading' ? `${time+1} / ${stage.files.length} · ${stage.files[time].name}` :
     number(done)+' / '+number(total)+' '+t(phase==='preview'?'snapshots':'records')
   $('#progressInfo').textContent = phase==='reading' ?
-    `${byteSize(done)} / ${byteSize(total)} · ${number(rows)} ${t('rows')} · ${t('allowance')} ${Math.floor(fraction*100)}%` :
+    `${byteSize(done)} / ${byteSize(total)} · ${number(rows)} ${t('rows')}` :
     phase==='exporting' ? number(events)+' '+t('events') : ''
+  $('#usage').hidden = phase!=='reading'
+  if (phase==='reading') {
+    $('#usage meter').value = fraction
+    $('#indexPercent').textContent = percent(fraction)
+  }
+}
+
+function capacityDetails(summary) {
+  return `<details class="capacity"><summary>${summary}</summary>
+    <p>${t('budgetHint')} ${t('budgetNote')}</p></details>`
 }
 
 function brand() {
@@ -194,6 +210,7 @@ function render() {
       <label class="search">${icon('search')}<input type="search" id="search" placeholder="${t('search')}" aria-label="${t('search')}" maxlength="150" value="${esc(query.search)}"></label></div>
       ${query.at?`<div class="interval">${icon('stack')}<b>${t('interval')}</b><span>${esc(intervalLabel())}</span>${small('clearTime',t('clearTime'),'close')}</div>`:''}
       <div id="grid"></div></section>
+    ${demo?'':capacityDetails(`${t('batch')} · ${byteSize(current.bytes)} · ${number(result.rows)} ${t('rows')} · ${t('allowance')} ${esc(percent(result.fraction))}`)}
     <footer>${icon('shield')}${t('localNote')}</footer>`
   chartResize.disconnect()
   chartResize.observe($('.chartscroll'))
