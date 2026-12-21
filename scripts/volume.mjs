@@ -112,9 +112,13 @@ async function browserCheck() {
   await waitFor('h1','Ticket history')
   async function choose() {
     await act('launch')
+    const select = performance.now()
     await p.setInputFiles('#picker',files)
+    const preview = performance.now()
     await act('load')
     await p.waitForSelector('#track')
+    return {setInputFilesMs:Math.round(preview-select),
+      headerPreviewMs:Math.round(performance.now()-preview)}
   }
   if (profile==='wide') {
     await choose()
@@ -129,8 +133,7 @@ async function browserCheck() {
     await waitFor('h1','Ticket history')
     await checkCount('hidden',6)
   }
-  const start = performance.now()
-  await choose()
+  const timings = await choose()
   const compare = performance.now()
   await act('index')
   await waitFor('h1','Snapshot history')
@@ -140,7 +143,7 @@ async function browserCheck() {
   await checkCount('net',net)
   await checkCount('stable',ids-hidden-net)
   await waitFor('main .capacity summary',number(periods*ids)+' rows read')
-  console.log({browser:browser.version(),previewMs:Math.round(compare-start),
+  console.log({browser:browser.version(),...timings,
     compareMs:Math.round(end-compare),hidden,net})
   const jump = p.locator('.jump input')
   await jump.fill(String(Math.ceil(ids/12)))

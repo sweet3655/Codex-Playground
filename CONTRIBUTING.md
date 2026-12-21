@@ -35,7 +35,7 @@ Run `node scripts/volume.mjs chrome daily` to import actual files, inspect both 
 | dense | 2 × 500,000, ~43 MiB | Canceled JSON generation and 500,000 CSV events |
 | wide | 4 × 100,000, ~1.03 GiB | Long notes, cancellation, capacity error and recovery |
 
-The Node-only run measures a status comparison and samples process RSS. Browser runs additionally test downloads and field switches. `CAPTURE=1` on the wide browser profile refreshes the progress screenshot.
+The Node-only run measures a status comparison and samples process RSS. Browser runs additionally test downloads and field switches. `setInputFilesMs` measures Playwright's file selection, `headerPreviewMs` includes clicking Choose columns and waiting for the column picker, and `compareMs` includes clicking Compare and waiting for the results. `CAPTURE=1` on the wide browser profile refreshes the progress screenshot.
 
 ## Layout
 
