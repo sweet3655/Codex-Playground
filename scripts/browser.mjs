@@ -8,6 +8,7 @@ try { playwright = local('playwright') }
 catch { playwright = local(resolve(process.execPath,'../../node_modules/playwright')) }
 
 export async function launch(channel) {
+  if (channel==='firefox' || channel==='webkit') return playwright[channel].launch({headless:true})
   return playwright.chromium.launch({channel:channel || undefined,headless:true,
     args:['--disable-background-networking','--disable-sync']})
 }

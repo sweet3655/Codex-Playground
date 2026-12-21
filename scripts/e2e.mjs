@@ -165,9 +165,34 @@ try {
   await act('csv')
   await see('#error','No changes')
   await act('close')
+
+  // A late malformed row in a skipped column must fail the full scan even
+  // though the preview succeeded. Closing the dialog restores the old view.
+  const late = 'id,state,note\n'+Array.from({length:17},(_,i)=>i+',A,x\n').join('')
+  await enter(files([late+'18,A,"unfinished', 'id,state,note\n1,A,ok']))
+  await act('index')
+  await see('#error','report-1.csv · 19')
+  await act('close')
+  await see('button[aria-pressed=true]','Unchanged')
+  await see('.finding strong','6')
+
+  // Exercise the browser's own legacy decoder and retry path. D6 D0 and CE C4
+  // encode 中 and 文 respectively in GB18030, and are invalid as UTF-8.
+  const legacy = [[0xd6,0xd0],[0xce,0xc4],[0xd6,0xd0]].map(bytes=>
+    Buffer.concat([Buffer.from('id,state\r\n001,'),Buffer.from(bytes)]))
+  await enter(files(legacy))
+  await see('#error','Cannot read file')
+  await p.selectOption('#encoding',{label:'gb18030'})
+  await act('load')
+  await act('index')
+  await see('.finding strong','1')
+  assert.deepEqual(await p.locator('.band').allTextContents(),['中','文','中'])
+  const legacyLog = JSON.parse(await exportText('json'))
+  assert.deepEqual(legacyLog.events.map(e=>[e.id[0],e.before,e.after]),
+    [['001','中','文'],['001','文','中']])
   assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
-  console.log('PASS offline import, order, validation, matrix, details, search, export, locales, widths, reset')
+  console.log('PASS offline import, order, validation, matrix, details, search, export, locales, widths, reset, late errors, GB18030')
 } finally {
   if (errors.length || external.length) console.error({errors,external})
   await browser.close()

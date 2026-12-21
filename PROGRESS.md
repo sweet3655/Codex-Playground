@@ -1,6 +1,8 @@
 # RowGlimpse · 2026-12-21 · 0.2.0 本地包已验证
 
-分支 codex/project-167，最近有效提交 b545cc7，应用代码 12b982b。先读 AGENTS.md、TODO.md，再用 git status -sb 和 git log -5 核对实际状态。禁止自行推送、发布、对外联系或决定许可。
+已按用户要求恢复。Winldd 和 Firefox 已就绪，Firefox 153 通过常规离线套件与 daily 磁盘测试。Chrome、Edge、Firefox 额外验证了 GB18030 编码重试和预览后才发现的错误记录，均通过。上次 Edge 稳定性任务中止前记录了 675 轮，不计为完整测试。本轮从头开始。
+
+分支 codex/project-167，最近有效提交 4e9c7e0，应用代码 12b982b。先读 AGENTS.md、TODO.md，再用 git status -sb 和 git log -5 核对实际状态。禁止自行推送、发布、对外联系或决定许可。
 
 ## 已完成
 
