@@ -1,6 +1,6 @@
 # RowGlimpse 0.2.0 · 回迹
 
-**[Download ZIP with examples / 下载带示例的完整包](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [HTML](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse.html) · [SHA-256](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/SHA256SUMS.txt)
+**[Download ZIP with examples / 下载带示例的完整包](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [HTML](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse.html) · [SHA-256](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/SHA256SUMS.txt)
 
 Extract the ZIP and open **RowGlimpse.html** in desktop Chrome, Edge or Firefox. Everything runs locally. No account or installation needed.
 

@@ -4,7 +4,7 @@
 
 **Find changes that disappear from a two-file diff.** Drop a week of CSV exports into one offline HTML file. Pick an ID and a field. See when a ticket reopened, a product disappeared from the catalog, or a record appeared for just a day.
 
-**[Download RowGlimpse 0.2.0 with examples](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [Single HTML](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse.html) · [Checksums](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/SHA256SUMS.txt)
+**[Download RowGlimpse 0.2.0 with examples](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [Single HTML](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse.html) · [Checksums](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/SHA256SUMS.txt)
 
 ![Seven snapshots of a synthetic support queue. TK-1042 reopened on June 3 and was resolved again on June 4.](docs/images/overview.png)
 

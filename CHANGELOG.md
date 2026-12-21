@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0](https://github.com/sweet3655/Codex-Playground/releases/tag/v0.2.0) · 2026-12-21
+## [0.2.0](https://github.com/sweet3655/RowGlimpse/releases/tag/v0.2.0) · 2026-12-21
 
 - First public version. Include the MIT License in both the standalone HTML and the ZIP.
 

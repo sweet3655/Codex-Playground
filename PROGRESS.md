@@ -1,12 +1,12 @@
 # RowGlimpse 回迹 · 2026-12-21 · v0.2.0 已发布 · MIT
 
-开发分支 `codex/project-167`。本次记录前的有效提交为 `0b4a650`，对应 GitHub `main` 和 `v0.2.0`。恢复时先读 AGENTS.md、TODO.md，检查 `git status -sb`、`git log -5` 和标签指向。后续开发保留已发布版本及附件，不移动标签。
+开发分支 `codex/project-167`。仓库已更名为 RowGlimpse。更新链接前的本地提交为 `d0fa19d`，发布标签 `v0.2.0` 保持指向 `0b4a650`。恢复时先读 AGENTS.md、TODO.md，检查 `git status -sb`、`git log -5` 和标签指向。后续开发保留已发布版本及附件，不移动标签。
 
 ## 发布核对
 
-- [公开仓库](https://github.com/sweet3655/Codex-Playground) 已采用 MIT。[GitHub Release v0.2.0](https://github.com/sweet3655/Codex-Playground/releases/tag/v0.2.0) 于 2026-12-21 14:29:39 UTC 正式发布，ID 491340876，发布后匿名查询确认是 Latest。
-- 发布提交为 `0b4a650decbe056f8a1e7e099d3434e9c8f62818`，包含校验清单 LF 换行修复。GitHub 上的 [main 验收](https://github.com/sweet3655/Codex-Playground/actions/runs/50780660809)和[标签验收](https://github.com/sweet3655/Codex-Playground/actions/runs/50822620985)均通过，覆盖 Ubuntu 上的 Node 测试、构建、解压、Chromium 端到端和 daily。需手动触发的额外浏览器步骤未运行。
-- 匿名下载 [ZIP](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)、[单文件 HTML](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse.html) 和 [SHA256SUMS.txt](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/SHA256SUMS.txt)，三份文件与本机重新构建的结果逐字节一致。Git Bash 的 `sha256sum -c SHA256SUMS.txt` 与 12 项包内容核对通过。
+- [公开仓库](https://github.com/sweet3655/RowGlimpse) 已采用 MIT。[GitHub Release v0.2.0](https://github.com/sweet3655/RowGlimpse/releases/tag/v0.2.0) 于 2026-12-21 14:29:39 UTC 正式发布，ID 491340876，发布后匿名查询确认是 Latest。
+- 发布提交为 `0b4a650decbe056f8a1e7e099d3434e9c8f62818`，包含校验清单 LF 换行修复。GitHub 上的 [main 验收](https://github.com/sweet3655/RowGlimpse/actions/runs/50780660809)和[标签验收](https://github.com/sweet3655/RowGlimpse/actions/runs/50822620985)均通过，覆盖 Ubuntu 上的 Node 测试、构建、解压、Chromium 端到端和 daily。需手动触发的额外浏览器步骤未运行。
+- 匿名下载 [ZIP](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)、[单文件 HTML](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse.html) 和 [SHA256SUMS.txt](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/SHA256SUMS.txt)，三份文件与本机重新构建的结果逐字节一致。Git Bash 的 `sha256sum -c SHA256SUMS.txt` 与 12 项包内容核对通过。
 - 从公开 ZIP 解压的页面在 Windows Chrome 通过离线端到端回归。daily 使用 6 份共 120,000 行磁盘文件，点击比较至结果渲染 401 ms，核对全部 15,000 个 CSV 事件。
 
 ## 交付内容

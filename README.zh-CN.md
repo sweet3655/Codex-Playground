@@ -4,7 +4,7 @@
 
 **周一和周日都显示“已解决”，这张工单其实在周三重新打开过。** 把每天导出的 CSV 放在一起，回迹会标出只比较首尾两份文件容易漏掉的变化。适合按期核对工单、商品目录和成员名单。
 
-**[下载回迹 0.2.0 完整包，含示例](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [仅下载 HTML](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/RowGlimpse.html) · [校验值](https://github.com/sweet3655/Codex-Playground/releases/download/v0.2.0/SHA256SUMS.txt)
+**[下载回迹 0.2.0 完整包，含示例](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse-0.2.0.zip)** · [仅下载 HTML](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/RowGlimpse.html) · [校验值](https://github.com/sweet3655/RowGlimpse/releases/download/v0.2.0/SHA256SUMS.txt)
 
 ![离线工单示例，七份快照里有六条记录存在首尾漏项](docs/images/overview-zh.png)
 
