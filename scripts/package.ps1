@@ -44,7 +44,8 @@ try {
         $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
         "$hash  $(Split-Path -Leaf $file)"
     }
-    $hashes | Set-Content -LiteralPath 'dist/SHA256SUMS.txt' -Encoding ascii
+    $manifest = ($hashes -join "`n") + "`n"
+    [IO.File]::WriteAllText((Join-Path $root 'dist/SHA256SUMS.txt'), $manifest, [Text.Encoding]::ASCII)
     & (Join-Path $PSScriptRoot 'verify-package.ps1')
     $hashes
 } finally {

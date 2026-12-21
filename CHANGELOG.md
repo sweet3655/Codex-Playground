@@ -13,6 +13,7 @@
 - Transfer local file slices to the worker on demand for WebKit compatibility. Resize charts on the next frame without triggering resize loops.
 - Report a missing or unreadable source separately from text encoding errors. Preserve the previous result if a reread fails.
 - Verify distribution checksums, archive contents and file names during packaging. Run browser checks against an extracted copy in CI.
+- Write the checksum manifest with LF line endings so `sha256sum -c` also works outside Windows.
 - Keep the selected chart interval and its adjacent table columns in view when resizing. Use the arrow keys, Home and End to navigate long histories.
 
 ## 0.1.0 · 2026-12-20 · Local candidate
