@@ -24,6 +24,12 @@
 
 切换字段重新读取原文件。这样不会因为预留大量备用列挤占索引空间，代价是换字段有延迟且必须保留可读原件。导出按块转为 Blob，独立限制每个下载编码后 256 MiB，定期交还 Worker 执行权并响应取消。当前没有持久数据库、降精度模式或静默抽样。
 
+## 2026-12-21 · 本地文件跨浏览器读取
+
+在 Windows Playwright WebKit 26.5 中，本地 HTML 主线程能读取所选文件，直接发给 Worker 后，内存和磁盘样例都出现 NotReadableError。最小实验中 arrayBuffer、stream、FileReader 及 FileReaderSync 都失败。改为页面持有文件，Worker 按需请求一个区间，页面异步读取并经专属 MessageChannel 转移 ArrayBuffer。Worker 仍执行解码、解析、比较与导出。每次最多一个 512 KiB 数据块在读，取消时关闭端口和线程。各浏览器共用这条路径。
+
+该 WebKit 的离线模拟会阻止纯文本 file 页面本身加载，测试改为拦截 HTTP 和 HTTPS 请求，并检查请求记录。Chrome、Edge 和 Firefox 继续用离线模式。图表根据可用宽度绘制，容器尺寸变化后在下一帧处理，避免在 ResizeObserver 回调内反复改变布局。
+
 ## 输出协议
 
 CSV 供人查看。每格加引号并转义双引号，可能触发表格公式的内容加 text 前缀。JSON 供程序交换，files 为有序源文件名，keys 对应 id 数组，field 是本次跟踪字段。events 按标识初见顺序分组、组内按时间升序。from 和 to 为从 1 开始的快照序号，fromRecord 和 toRecord 是逻辑记录号，缺席一端为 null。flags 描述整段历史，按期筛选仅限制事件范围。

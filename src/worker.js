@@ -3,10 +3,30 @@ import { ledger } from './export.js'
 import { InputError } from './history.js'
 
 let input, session, exporting
+// scanFile awaits one slice at a time. The port belongs to this comparison
+// only, so even a late read from a canceled import cannot satisfy a new one.
+function localFiles(files, port) {
+  return files.map(({name,size},index)=>({
+    name, size,
+    slice(start,end) {
+      return {
+        arrayBuffer: () => new Promise((resolve,reject) => {
+          port.onmessage = ({data}) => {
+            port.onmessage = null
+            if (data?.byteLength===end-start) resolve(data)
+            else reject(new Error('File read failed'))
+          }
+          port.postMessage({index,start,end})
+        })
+      }
+    }
+  }))
+}
+
 async function handle(m, progress) {
   switch (m.action) {
     case 'load':
-      input = await readFiles(m.files, m.delimiter, m.encoding, progress)
+      input = await readFiles(localFiles(m.files,m.port), m.delimiter, m.encoding, progress)
       return { shared:input.shared, bytes:input.bytes }
     case 'index':
       session = await openHistory(input, m.keys, m.field, progress)

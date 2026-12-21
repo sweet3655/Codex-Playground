@@ -66,6 +66,7 @@ i{width:9px;height:9px;border-radius:3px}
 .added{background:#23ac92;fill:#23ac92}
 .removed{background:#f0826f;fill:#f0826f}
 .chartscroll,.scroll,.tabs{overflow:auto;scrollbar-width:thin}
+.chartscroll{min-height:112px}
 .chartscroll svg{display:block;font:12px "Segoe UI",sans-serif;fill:#636b82;text-anchor:middle}
 .chartscroll .hit{fill:transparent}
 .chartscroll [data-at]{cursor:pointer}

@@ -1,4 +1,4 @@
-import { launch,url } from './browser.mjs'
+import { launch,localContext,url } from './browser.mjs'
 import assert from 'node:assert/strict'
 import { performance } from 'node:perf_hooks'
 
@@ -6,7 +6,8 @@ const browser = await launch(process.argv[2])
 const duration = Number(process.argv[3] || 180)
 const errors = []
 try {
-  const page = await browser.newPage({locale:'en-US',offline:true})
+  const context = await localContext(browser,{locale:'en-US'})
+  const page = await context.newPage()
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(10000)
   await page.goto(url)

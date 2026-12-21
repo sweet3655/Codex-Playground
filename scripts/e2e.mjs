@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
-import { launch,url } from './browser.mjs'
+import { launch,localContext,url } from './browser.mjs'
 import { parseTable } from '../src/parse.js'
 import { performance } from 'node:perf_hooks'
 
@@ -10,10 +10,10 @@ const errors = [], external = []
 const files = (texts) => texts.map((text,i) =>
   ({name:'report-'+(i+1)+'.csv', mimeType:'text/csv',buffer:Buffer.from(text)}))
 try {
-  const context = await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US',offline:true})
+  const context = await localContext(browser,{viewport:{width:1440,height:1000},locale:'en-US'})
   const p = await context.newPage()
   console.log(browser.version(), channel??'chromium')
-  p.setDefaultTimeout(6000)
+  p.setDefaultTimeout(12000)
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
   context.on('request',r=>{if(!/^(file|blob|data|edge|chrome):/.test(r.url())) external.push(r.url())})

@@ -95,9 +95,10 @@ try {
 }
 
 async function browserCheck() {
-  const {launch,url} = await import('./browser.mjs')
+  const {launch,localContext,url} = await import('./browser.mjs')
   browser = await launch(channel)
-  const p = await browser.newPage({offline:true,locale:'en-US',viewport:{width:1280,height:820}})
+  const context = await localContext(browser,{locale:'en-US',viewport:{width:1280,height:820}})
+  const p = await context.newPage()
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error') errors.push(m.text().slice(0,180))})
   p.on('request',r=>{if(/^https?:/.test(r.url())) errors.push('network')})

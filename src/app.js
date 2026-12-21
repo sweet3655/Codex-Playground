@@ -13,10 +13,33 @@ function byteSize(bytes) {
   return (bytes / 1024**unit).toFixed(2)+' '+['B','KiB','MiB','GiB'][unit]
 }
 
+// Keep File handles in the page that owns them. In a local WebKit page
+// a Worker can receive a File but fail to read any of its blob URLs.
+function serveFiles(files, port) {
+  port.onmessage = async ({data:{index,start,end}}) => {
+    const file = files[index]
+    let bytes
+    try {
+      if (!file || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+          start < 0 || end > file.size || end <= start || end-start > 524288)
+        throw new RangeError()
+      bytes = await file.slice(start,end).arrayBuffer()
+    } catch {
+      port.postMessage(null)
+      return
+    }
+    port.postMessage(bytes,[bytes])
+  }
+}
+
 function client() {
   const url = URL.createObjectURL(new Blob([workerSource], {type:'text/javascript'}))
-  const worker = new Worker(url)
-  URL.revokeObjectURL(url)
+  let worker, reader
+  try { worker = new Worker(url) }
+  catch (e) { URL.revokeObjectURL(url); throw e }
+  // Some engines fetch the URL asynchronously after the constructor returns.
+  const release = () => URL.revokeObjectURL(url)
+  worker.addEventListener('message', release, {once:true})
   const pending = new Map()
   let serial = 0
   worker.onmessage = ({data}) => {
@@ -29,6 +52,8 @@ function client() {
     pending.delete(data.ticket)
   }
   worker.onerror = () => {
+    release()
+    reader?.close()
     for (const h of pending.values()) h.reject({code:'failed'})
     pending.clear()
   }
@@ -37,11 +62,19 @@ function client() {
       return new Promise((resolve,reject) => {
         const ticket = ++serial
         pending.set(ticket, {resolve,reject,progress})
-        worker.postMessage({ticket, action, ...params})
+        if (action==='load') {
+          const {port1,port2} = new MessageChannel()
+          reader = port1
+          serveFiles(params.files,reader)
+          const files = params.files.map(({name,size})=>({name,size}))
+          worker.postMessage({ticket,action,...params,files,port:port2},[port2])
+        } else worker.postMessage({ticket, action, ...params})
       })
     },
     cancelExport() { worker.postMessage({action:'cancelExport'}) },
     close() {
+      release()
+      reader?.close()
       worker.terminate()
       for (const h of pending.values()) h.reject({code:'stopped'})
       pending.clear()
@@ -171,9 +204,17 @@ function barsFor(activity, names, viewport) {
   }).join('')
   return `<svg aria-label="${t('chart')}" width="${width}" height="112">${grid}${bars}</svg>`
 }
-const chartResize = new ResizeObserver(([entry])=>{
-  if (entry.target.isConnected) entry.target.innerHTML = barsFor(current.result.activity,
-    current.files.map(f=>f.name), Math.floor(entry.contentRect.width))
+function drawChart(container) {
+  if (!container.isConnected || !current) return
+  const width = container.clientWidth
+  if (container.dataset.width === String(width)) return
+  container.dataset.width = width
+  container.innerHTML = barsFor(current.result.activity,current.files.map(f=>f.name),width)
+}
+// Changing SVG dimensions inside a resize notification can resize its
+// container again (especially when horizontal scroll bars appear).
+const chartResize = new ResizeObserver(([{target}])=>{
+  requestAnimationFrame(()=>drawChart(target))
 })
 function chart() {
   const kinds = ['edited','added','removed']
@@ -213,8 +254,10 @@ function render() {
     ${demo?'':capacityDetails(`${t('batch')} · ${byteSize(current.bytes)} · ${number(result.rows)} ${t('rows')} · ${t('allowance')} ${esc(percent(result.fraction))}`)}
     <footer>${icon('shield')}${t('localNote')}</footer>`
   chartResize.disconnect()
-  chartResize.observe($('.chartscroll'))
   drawGrid()
+  const container = $('.chartscroll')
+  drawChart(container)
+  chartResize.observe(container)
   $('#field').onchange = e => {
     const selected = fields[e.target.selectedIndex]
     e.target.selectedIndex = fields.indexOf(current.field)
