@@ -196,20 +196,36 @@ function barsFor(activity, names, viewport) {
       return h ? `<rect class="${k}" x="${x-bar/2}" y="${y}" width="${bar}" height="${h}" rx="2"/>` : ''
     }).join('')
     const title = names[i]+' · '+(i ? kinds.map(k => t(k)+' '+a[k]).join(' · ') : t('baseline'))
-    const control = i ? `tabindex="0" role="button" aria-pressed="${current.query.at===i}" aria-label="${esc(title)}" data-at="${i}"` : ''
+    const control = i ? `tabindex="${i===(current.query.at||1)?0:-1}" role="button" aria-pressed="${current.query.at===i}" aria-label="${esc(title)}" data-at="${i}"` : ''
     return `<g ${control}><title>${esc(title)}</title>
       <rect class="hit" x="${x-slot/2+2}" width="${slot-4}" height="112" rx="6"/>${rects}
       <text class="amount" x="${x}" y="${y-7}">${i?number(totals[i]):'–'}</text>
       <text x="${x}" y="105">${esc(slot<45?'#'+(i+1):axisName(names,i))}</text></g>`
   }).join('')
-  return `<svg aria-label="${t('chart')}" width="${width}" height="112">${grid}${bars}</svg>`
+  return `<svg role="group" aria-label="${t('chart')}" width="${width}" height="112">${grid}${bars}</svg>`
 }
-function drawChart(container) {
+
+function revealBar(bar, focus) {
+  if (!bar) return
+  const container = bar.closest('.chartscroll')
+  container.querySelector('[tabindex="0"]').setAttribute('tabindex','-1')
+  bar.setAttribute('tabindex','0')
+  if (focus) bar.focus({preventScroll:true})
+  const box = container.getBoundingClientRect()
+  const rect = bar.querySelector('.hit').getBoundingClientRect()
+  if (rect.left < box.left || rect.right > box.right)
+    container.scrollLeft += rect.left - box.left + (rect.width - box.width)/2
+}
+
+function drawChart(container, focusedAt = document.activeElement?.dataset.at) {
   if (!container.isConnected || !current) return
   const width = container.clientWidth
   if (container.dataset.width === String(width)) return
   container.dataset.width = width
   container.innerHTML = barsFor(current.result.activity,current.files.map(f=>f.name),width)
+  const at = focusedAt || current.query.at
+  if (at) revealBar(container.querySelector(`[data-at="${at}"]`),!!focusedAt)
+  alignInterval()
 }
 // Changing SVG dimensions inside a resize notification can resize its
 // container again (especially when horizontal scroll bars appear).
@@ -228,6 +244,7 @@ function axisName(names, i) {
 }
 function render() {
   const { keys, field, shared, demo, files, query, result } = current
+  const focusedAt = document.activeElement?.dataset.at
   const { counts } = result
   const names = files.map(f=>f.name)
   const label = keys.join(' + ')
@@ -256,7 +273,7 @@ function render() {
   chartResize.disconnect()
   drawGrid()
   const container = $('.chartscroll')
-  drawChart(container)
+  drawChart(container,focusedAt)
   chartResize.observe(container)
   $('#field').onchange = e => {
     const selected = fields[e.target.selectedIndex]
@@ -298,6 +315,19 @@ function bands(item) {
     return `<td colspan="${end-start}"><div class="band ${color(value)}" title="${text}"><span>${text}</span></div></td>`
   }).join('')
 }
+// Fit the before/after pair next to the sticky ID whenever space permits.
+// Only move the horizontal scroller, never the user's page position.
+function alignInterval() {
+  const after = $('thead th.selected')
+  if (!after) return
+  const scroller = $('.scroll')
+  const width = scroller.clientWidth - after.parentNode.cells[0].offsetWidth
+  const left = after.previousElementSibling.getBoundingClientRect().left
+  const right = after.getBoundingClientRect().right
+  const edge = scroller.getBoundingClientRect().right
+  if (right > edge || left < edge-width)
+    scroller.scrollLeft += right-edge + Math.max(0,(width-(right-left))/2)
+}
 function drawGrid() {
   const { keys, files, result, query } = current
   const { items, total } = result
@@ -319,10 +349,8 @@ function drawGrid() {
     ${small('next',t('next'),'next',first+12>=total)}</div>` :
     `<div class="none"><p role="status">${t('noResults')}</p>${button('all',t('reset'))}</div>`
   if (total && query.at) {
-    const scroller = $('.scroll')
-    const col = $('thead tr').cells[query.at+1]
-    scroller.scrollLeft = col.offsetLeft - scroller.clientWidth/2
-    col.classList.add('selected')
+    $('thead tr').cells[query.at+1].classList.add('selected')
+    alignInterval()
   }
   const jump = $('.jump input')
   if (jump) {
@@ -401,9 +429,15 @@ async function download(format) {
 }
 
 document.addEventListener('keydown', event => {
-  if (event.target.matches('[data-at]') && ['Enter',' '].includes(event.key)) {
+  if (!event.target.matches('[data-at]') || event.altKey || event.metaKey || event.ctrlKey) return
+  if (['Enter',' '].includes(event.key)) {
     event.preventDefault()
     event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))
+  } else if (['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+    event.preventDefault()
+    const at = Number(event.target.dataset.at)
+    const to = {ArrowLeft:at-1,ArrowRight:at+1,Home:1,End:current.files.length-1}
+    revealBar($(`.chartscroll [data-at="${to[event.key]}"]`),true)
   }
 })
 document.addEventListener('click', async event => {
@@ -413,6 +447,7 @@ document.addEventListener('click', async event => {
   try {
     if (at || act==='clearTime') {
       const selected = Number(at) || null
+      revealBar(at ? el : $('.chartscroll [aria-pressed=true]'),true)
       current.query = {...initial(),at:current.query.at===selected?null:selected}
       return refresh(true)
     }

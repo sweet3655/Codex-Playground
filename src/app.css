@@ -71,6 +71,8 @@ i{width:9px;height:9px;border-radius:3px}
 .chartscroll .hit{fill:transparent}
 .chartscroll [data-at]{cursor:pointer}
 .chartscroll [data-at]:is(:hover,:focus-visible,[aria-pressed=true]) .hit{fill:#edeaff}
+.chartscroll [data-at]:focus-visible{outline:none}
+.chartscroll [data-at]:focus-visible .hit{stroke:var(--purple);stroke-width:2;stroke-dasharray:4 3}
 .interval{display:flex;align-items:center;gap:10px;padding:4px 16px;background:#f1efff;color:#4639ad;font-size:13px}
 .interval b{flex-shrink:0}
 .interval span{overflow-wrap:anywhere;min-width:0}

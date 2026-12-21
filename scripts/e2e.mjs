@@ -210,9 +210,53 @@ try {
   const legacyLog = JSON.parse(await exportText('json'))
   assert.deepEqual(legacyLog.events.map(e=>[e.id[0],e.before,e.after]),
     [['001','中','文'],['001','文','中']])
+
+  // Navigate to the final interval in the maximum batch. Both ends of the
+  // selected pair must remain visible beside the sticky ID on a narrow view.
+  await enter(files(Array.from({length:120},(_,i)=>
+    'id,state,team\n100023,'+(i===118?'Open':'Closed')+',Sales\n100024,Open,Support')))
+  await act('index')
+  await see('.meta','120 snapshots')
+  const timeline = p.locator('.chartscroll')
+  const stop = timeline.locator('[tabindex="0"]')
+  assert.equal(await stop.count(),1)
+  await stop.focus()
+  const move = async (key,at) => {
+    await p.keyboard.press(key)
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.at),String(at))
+  }
+  await move('End',119)
+  await move('ArrowLeft',118)
+  await move('ArrowRight',119)
+  await move('Home',1)
+  await move('End',119)
+  await p.keyboard.press('Enter')
+  await see('.interval','report-120.csv')
+  for (const width of [1280,390]) {
+    await p.setViewportSize({width,height:820})
+    await p.waitForFunction(()=>{
+      const chart = document.querySelector('.chartscroll')
+      if (chart.clientWidth !== Number(chart.dataset.width)) return false
+      const bar = chart.querySelector('[aria-pressed="true"]')
+      const col = document.querySelector('thead th.selected')
+      if (bar?.dataset.at !== '119' || document.activeElement !== bar || !col) return false
+      const bounds = chart.getBoundingClientRect()
+      const hit = bar.querySelector('.hit').getBoundingClientRect()
+      const grid = col.closest('.scroll').getBoundingClientRect()
+      const pinned = col.parentElement.cells[0].getBoundingClientRect()
+      return hit.left>=bounds.left-1 && hit.right<=bounds.right+1 &&
+        col.previousElementSibling.getBoundingClientRect().left>=pinned.right-1 &&
+        col.getBoundingClientRect().right<=grid.right+1
+    })
+  }
+  const latest = JSON.parse(await exportText('json'))
+  assert.deepEqual(latest.events.map(e=>[e.from,e.to,e.before,e.after]),[[119,120,'Open','Closed']])
+  await act('clearTime')
+  await p.locator('.interval').waitFor({state:'detached'})
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.at),'119')
   assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
-  console.log('PASS local import, order, validation, matrix, details, search, export, locales, widths, reset, late errors, source loss, GB18030')
+  console.log('PASS local import, order, validation, matrix, details, search, export, locales, widths, reset, late errors, source loss, GB18030, 120 snapshots')
 } finally {
   if (errors.length || external.length) console.error({errors,external})
   await browser.close()

@@ -11,6 +11,8 @@ Local candidate. No public license has been granted. 本地候选包，尚未对
 5. Search matches IDs or any observed value in the tracked field. Tabs describe whole histories. Their counts and the chart always cover the full dataset. A bar selects records that changed from the previous snapshot and limits export to that transition. Use the close button on the interval or click its bar again to clear it. Narrow screens can scroll the timeline horizontally.
 6. Select a record to check file names, logical record numbers and full values. **Show quoted strings** distinguishes whitespace, empty strings and absence (null). Export writes transitions for matching records on all pages. JSON preserves exact strings. CSV marks formula-like values with a text prefix and spreadsheet software may convert IDs. Treat downloaded reports as sensitive.
 
+For long timelines, Tab to the chart. Use ← and → to move between intervals, Home and End to jump to the first or last interval, and Enter or Space to select it. The table brings that pair of columns into view. Select the same bar again to clear the interval.
+
 Refresh or close to clear the workspace. Remove the extracted files, archive and any exported reports to uninstall. Browser download history is managed separately.
 
 ## 中文
@@ -21,6 +23,8 @@ Refresh or close to clear the workspace. Remove the extracted files, archive and
 4. 点“选择列”，勾选稳定的唯一列或组合多列（例如门店和货号），再选另一个跟踪字段。示例用 Ticket ID 匹配，跟踪 Status。点“开始对比”。主标题下方的摘要可重新配置。切换跟踪字段会重置筛选。
 5. 搜索匹配标识和跟踪字段在任意一期出现的值。标签按整段历史分类，标签数量与图表始终统计全部数据。点柱形筛出该期比上一期有变的记录，导出也限制在该时段。再点该柱或关闭时段即可取消。窄屏表格可横向滚动。
 6. 点击记录查看文件名、逻辑记录号及完整原值。勾选“显示引号和转义字符”可辨别空格、空字符串与缺席（null）。导出覆盖筛选结果的所有页，仅列有变化的事件。JSON 保留精确值，CSV 为类似公式的值加文本前缀，表格软件仍可能转换编号。妥善保管导出。
+
+时间线较长时，按 Tab 聚焦图表。用左右键在时段间移动，用 Home 或 End 跳到最早或最近的时段，按回车或空格选中。表格会定位到相邻两期，再次选中同一柱形即可取消时段筛选。
 
 刷新或关闭清空工作区。卸载只需删除解压文件、压缩包和不再需要的导出。浏览器下载历史另行管理。
 

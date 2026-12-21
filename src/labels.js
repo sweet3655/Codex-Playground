@@ -7,7 +7,7 @@ const copy = {
   explain:['records have changes you’d miss comparing only the first and last snapshots.','条记录存在仅对比首尾会漏掉的变化。'],
   single:['record has changes you’d miss comparing only the first and last snapshots.','条记录存在仅对比首尾会漏掉的变化。'],
   interval:['Changes in','当期变化'], clearTime:['Clear interval','清除时段'],
-  hint:['Select a bar to filter records and export only that interval.','点选柱形即可筛选当期有变化的记录，导出也将仅包含该期变化。'],
+  hint:['Select a bar to filter records and export that interval. Use ← or → to move, Home or End to jump, and Enter to select.','点选柱形可筛选并导出当期变化。聚焦图表后，用左右键移动，Home 或 End 跳到首尾，回车选中。'],
   literal:['Show quoted strings','显示引号和转义字符'],
   two:['Add a third snapshot to find changes between the endpoints.','至少需要三份快照才能发现中间的变化。'],
   clear:['No hidden changes for this field.','未发现此字段的首尾漏项。'],
