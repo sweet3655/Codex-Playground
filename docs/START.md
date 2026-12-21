@@ -37,6 +37,7 @@ RowGlimpse scans 512 KiB at a time. Files can exceed 16 MiB. The 256 MiB index b
 ## Troubleshooting / 常见问题
 
 - **Workbook or broken characters / 工作簿或乱码** — Save each sheet separately as CSV UTF-8. A batch uses one encoding. GB18030, UTF-16LE/BE and Windows-1252 are available. / 请将工作表逐份导出为 UTF-8 CSV。整批共用同一编码，旧版中文文本可试 GB18030。
+- **Cannot access the original file / 无法读取原文件** — Keep the original exports available and unchanged. If you moved or edited one, import the complete set again. The last successful comparison stays available for export. / 对比期间请保留原文件。移动或修改后，请重新导入整批快照。上次成功的结果仍可导出。
 - **No matching headers / 列不一致** — Use the same non-blank header names including case and whitespace. If auto-detection is ambiguous, choose comma, tab or semicolon. / 至少两列同名，区分大小写和空格。自动识别失败时手选逗号、制表符或分号。
 - **Duplicate or empty key / 标识重复或为空** — Add key columns or correct the source. Record 1 is the header. Physical blank lines are skipped. Quoted multiline fields count once. / 增补匹配列或修复源表。表头算第 1 条，空行跳过，引号内换行不另计。
 - **Unexpected removals / 意外移除** — Check filters in the exporting system. A missing row means it was absent in that input. It does not prove deletion. / 检查源系统的过滤条件，缺席仅说明该份快照没有此行，无法证明已删除。

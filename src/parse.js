@@ -135,9 +135,14 @@ export async function scanFile(file, {
   }
   for (let start = 0; start < file.size; start += chunkSize) {
     const end = Math.min(file.size, start + chunkSize)
-    let text
+    let buffer, text
     try {
-      const buffer = await file.slice(start, end).arrayBuffer()
+      buffer = await file.slice(start, end).arrayBuffer()
+    } catch {
+      throw new InputError('source', name)
+    }
+    if (buffer.byteLength !== end - start) throw new InputError('source', name)
+    try {
       text = decoder.decode(buffer, { stream: end < file.size })
     } catch {
       throw new InputError('decode', name)

@@ -83,7 +83,19 @@ test('preview stops on a logical record and never requests the following chunk',
   await assert.rejects(scanFile(input), /format/)
 })
 
-test('strict final decode, read errors, bad options and callback identity', async () => {
+test('an inaccessible or truncated source cannot be mistaken for an encoding error', async () => {
+  const short = file('a,b\n1,2')
+  for (const slice of [
+    () => { throw Error('moved') },
+    () => ({ arrayBuffer: async () => { throw Error('unavailable') } }),
+    () => short
+  ]) {
+    await assert.rejects(scanFile({ name: 'lost.csv', size: short.size+1, slice }),
+      e => e instanceof InputError && e.message === 'source' && e.args[0] === 'lost.csv')
+  }
+})
+
+test('strict final decode, bad options and callback identity', async () => {
   for (const [encoding, bytes] of [
     ['utf-8', [0x61, 0xe2, 0x82]], ['utf-8', [0xff]], ['utf-16le', [0x61]],
     ['gb18030', [0x81]], ['unknown', []]
@@ -92,7 +104,6 @@ test('strict final decode, read errors, bad options and callback identity', asyn
       e => e instanceof InputError && e.message === 'decode' && e.args[0] === 'test.csv')
   }
   const input = file('a,b\n1,2\n')
-  await assert.rejects(scanFile({ name: 'fail', size: 2, slice() { throw Error() } }), /decode/)
   await assert.rejects(scanFile(file('')), /header/)
   await assert.rejects(scanFile(input, { chunkSize: 0 }), /limit/)
   await assert.rejects(scanFile(input, { maxRows: -1 }), /limit/)

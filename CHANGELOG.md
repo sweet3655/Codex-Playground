@@ -9,6 +9,7 @@
 - Include only listed example tables in the HTML and ZIP. Set fixed archive entry timestamps.
 - Limit the sum of column-name lengths to 65,536 UTF-16 units per header.
 - Transfer local file slices to the worker on demand for WebKit compatibility. Resize charts on the next frame without triggering resize loops.
+- Report a missing or unreadable source separately from text encoding errors. Preserve the previous result if a reread fails.
 
 ## 0.1.0 · 2026-12-20 · Local candidate
 

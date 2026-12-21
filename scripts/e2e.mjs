@@ -176,12 +176,32 @@ try {
   await see('button[aria-pressed=true]','Unchanged')
   await see('.finding strong','6')
 
+  // A browser may hold a private copy of a file selected through automation.
+  // Simulate losing access during a reread and check recovery without relying
+  // on that browser's file-handle lifetime.
+  await p.evaluate(()=>{
+    const original = File.prototype.slice
+    File.prototype.slice = function(...args) {
+      if (this.name !== 'Jun 02.csv') return original.apply(this,args)
+      File.prototype.slice = original
+      throw new DOMException('Unavailable','NotReadableError')
+    }
+  })
+  await p.selectOption('#field',{label:'Team'})
+  await see('dialog','Cannot access the original file')
+  await see('dialog','Jun 02.csv')
+  await act('close')
+  await see('button[aria-pressed=true]','Unchanged')
+  assert.equal(await p.locator('#field option:checked').textContent(),'Status')
+  await p.selectOption('#field',{label:'Team'})
+  await see('.finding strong','2')
+
   // Exercise the browser's own legacy decoder and retry path. D6 D0 and CE C4
   // encode 中 and 文 respectively in GB18030, and are invalid as UTF-8.
   const legacy = [[0xd6,0xd0],[0xce,0xc4],[0xd6,0xd0]].map(bytes=>
     Buffer.concat([Buffer.from('id,state\r\n001,'),Buffer.from(bytes)]))
   await enter(files(legacy))
-  await see('#error','Cannot read file')
+  await see('#error','Cannot decode text')
   await p.selectOption('#encoding',{label:'gb18030'})
   await act('load')
   await act('index')
@@ -192,7 +212,7 @@ try {
     [['001','中','文'],['001','文','中']])
   assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
-  console.log('PASS offline import, order, validation, matrix, details, search, export, locales, widths, reset, late errors, GB18030')
+  console.log('PASS local import, order, validation, matrix, details, search, export, locales, widths, reset, late errors, source loss, GB18030')
 } finally {
   if (errors.length || external.length) console.error({errors,external})
   await browser.close()
